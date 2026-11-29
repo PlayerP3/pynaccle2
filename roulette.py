@@ -19,8 +19,8 @@ class Roulette(Interactable):
 
                  randomSampleCount:float=5, maxDisplayItemZoom:float=1.5, minDisplayItemZoom:float=0.5, displayItemZoomChangeSpeed:float=0.1):
 
-        # super().__init__()
-        Interactable.__init__(self)
+        super().__init__()
+        # Interactable.__init__(self)
         
         # get options  i.e what it cycles through
         self.options = options
@@ -167,6 +167,8 @@ class Roulette(Interactable):
     def update_data(self):
 
         self.update_position()
+        
+        print(self.animationPlayer.currentFrameNumber)
 
 
     def filter_cycle_options(self):

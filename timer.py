@@ -112,22 +112,23 @@ class AnimationPlayer(Timer):
         self.timer_replay = True
 
         # depending on reverse or forward set current frame number
+        self.currentFrameNumber = 0
         self.find_current_frame_number()
 
 
     def find_current_frame_number(self):
 
         if self.animationType == 'forward':
-            self.currentFrameNumber = (self.elapsed_time//self.animationDelay) % self.totalFrames
+            self.currentFrameNumber = int((self.elapsed_time//self.animationDelay) % self.totalFrames)
         
         elif self.animationType == 'reverse':
-            self.currentFrameNumber = (self.timeRemaining//self.animationDelay) % self.totalFrames
+            self.currentFrameNumber = int((self.timeRemaining//self.animationDelay) % self.totalFrames)
         
         elif self.animationType == 'ping-pong-forward':
-            self.currentFrameNumber = self.elapsed_time_fraction % self.totalFrames
+            self.currentFrameNumber = int(self.elapsed_time_fraction % self.totalFrames)
         
         elif self.animationType == 'ping-pong-reverse':
-            self.currentFrameNumber = self.elapsed_time_fraction % self.totalFrames
+            self.currentFrameNumber = int(self.elapsed_time_fraction % self.totalFrames)
         
 
     def reset_timer(self):

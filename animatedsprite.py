@@ -185,6 +185,29 @@ class AnimatedSprite():
 
         return sprite_collection,textureCollection
     
+    def load_sprite_sheet2(self):
+    
+            # create sprite collection
+            sprite_collection = {}
+    
+            # create texture collection
+            textureCollection = {}
+    
+    
+            # create empty frame
+            surf = pygame.Surface((self.img_width,self.img_height),pygame.SRCALPHA)
+
+            # blit specific frame of image, has to be minus because of the way the image is blitted on the surf
+            surf.blit(self.image,(0,0))
+
+            # add padding/empty alpha to sprites to help with stuff like outlines
+            sprite_collection[0] = surf
+
+            # create and add texture to texture cache
+            textureCollection[0] = self.write_sprite_texture(sprite_collection[0])
+    
+            return sprite_collection,textureCollection
+    
     def load_or_update_image(self,SpriteCache:dict=GameSprites):
         
         # load image from memory if it is in json already
@@ -236,7 +259,7 @@ class AnimatedSprite():
         # process the sprite sheet
         if 'spriteSheet' not in SpriteCache[self.img_path] and 'textureSheet' not in SpriteCache[self.img_path]:
 
-            SpriteCache[self.img_path]['spriteSheet'],SpriteCache[self.img_path]['textureSheet'] = self.load_sprite_sheet()
+            SpriteCache[self.img_path]['spriteSheet'],SpriteCache[self.img_path]['textureSheet'] = self.load_sprite_sheet2()
 
         # if self.img_path == "Sprites/Roulette/Roulette_38x18.png":
         #     print(self.img_width)
@@ -246,8 +269,10 @@ class AnimatedSprite():
         #     sys.exit()
 
         # set sprite and texture
-        self.sprite = SpriteCache[self.img_path]['spriteSheet'][self.animationPlayer.currentFrameNumber]
-        self.texture = SpriteCache[self.img_path]['textureSheet'][self.animationPlayer.currentFrameNumber]
+        self.sprite = SpriteCache[self.img_path]['spriteSheet'][0]
+        self.texture = SpriteCache[self.img_path]['textureSheet'][0]
+        
+
         
         # compenents = rgba channels so 4 = all rgba. f1 dtype is 8 bit numbers
 
@@ -357,8 +382,12 @@ class AnimatedSprite():
         self.animationPlayer.run_timer()
 
         # # # self.sprite = self.sprite_collection[self.direction][sprite_index]
-        self.sprite = SpriteCache[self.img_path]['spriteSheet'][self.animationPlayer.currentFrameNumber]
-        self.texture = SpriteCache[self.img_path]['textureSheet'][self.animationPlayer.currentFrameNumber]
+        self.sprite = SpriteCache[self.img_path]['spriteSheet'][0]
+        self.texture = SpriteCache[self.img_path]['textureSheet'][0]
+        
+        
+        
+        
 
         
 
@@ -452,7 +481,7 @@ class AnimatedSprite():
                 
     @property
     def sizeVector(self):
-        self._sizeVector = glm.vec2(*self.sprite.get_size())
+        self._sizeVector = glm.vec2(self.spriteWidth,self.spriteHeight)
         return self._sizeVector
     
     def update_matrices(self):
@@ -504,8 +533,13 @@ class AnimatedSprite():
     def set_default_uniforms(self):
         
         self.update_matrices()
+        
+        if self.__class__.__name__ == 'WeaponBox':
+            print(self.animationPlayer.currentFrameNumber)
 
         gameScreen.shaderPrograms[self.shader]['memSlot'] = 0
+        gameScreen.shaderPrograms[self.shader]['currentFrameNumber'] = self.animationPlayer.currentFrameNumber
+        gameScreen.shaderPrograms[self.shader]['totalFrameNumber'] = self.animationPlayer.totalFrames
         gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
         gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)
         gameScreen.shaderPrograms[self.shader]['orthographicMatrix'].write(self.orthographicMatrix)

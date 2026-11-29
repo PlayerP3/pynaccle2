@@ -68,6 +68,7 @@ class Cycling(State):
         if self.timer_complete:
 
             self.emit('DISPLAY')
+            
 
 
     def collision_check(self,axis:str='y'):

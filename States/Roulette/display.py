@@ -71,6 +71,8 @@ class Display(State):
 
         # end condition
         self.end_condition()
+        
+        
 
         # if self.parent_node.interactTimer.timer_complete:
             

@@ -151,6 +151,8 @@ class HUD_element(AnimatedSprite):
         self.update_matrices()
 
         gameScreen.shaderPrograms[self.shader]['memSlot'] = 0
+        gameScreen.shaderPrograms[self.shader]['currentFrameNumber'] = self.animationPlayer.currentFrameNumber
+        gameScreen.shaderPrograms[self.shader]['totalFrameNumber'] = self.animationPlayer.totalFrames
         gameScreen.shaderPrograms[self.shader]['alpha'] = self.alpha
         gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
         gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)

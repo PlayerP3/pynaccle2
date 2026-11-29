@@ -228,8 +228,8 @@ class Moveable_Object(AnimatedSprite):
         self.overlap_resolution_collisions = []
 
         # init animated sprite
-        AnimatedSprite.__init__(self)
-        # super().__init__()
+        # AnimatedSprite.__init__(self)
+        super().__init__()
 
    
     # reinit

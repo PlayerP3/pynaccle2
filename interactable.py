@@ -14,9 +14,10 @@ class Interactable(StateMachine,Moveable_Object):
     def __init__(self,cost:float=0):
 
         # Moveable_Object.__init__(self)
-        # super().__init__()
-        Moveable_Object.__init__(self)
-        StateMachine.__init__(self)
+        super().__init__()
+        
+        # Moveable_Object.__init__(self)
+        # StateMachine.__init__(self)
         
 
         # things an interactable needs:

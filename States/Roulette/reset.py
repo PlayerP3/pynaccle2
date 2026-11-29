@@ -45,6 +45,7 @@ class Reset(State):
         if self.parent_node.animationPlayer.timer_complete:
 
             self.emit('IDLE')
+            
 
     def collision_check(self,axis:str='y'):
 
