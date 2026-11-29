@@ -710,6 +710,8 @@ def find_point_on_circle_radius(radius:float,circle_center:tuple):
     # return point on circle at that angle
     return (circle_center[0] + (radius * math.cos(math.radians(random_angle))),circle_center[1] + (radius * math.sin(math.radians(random_angle))))
 
+def find_diagonal_in_rectangle(width:float,height:float):
+    return math.sqrt(math.pow(width,2)+math.pow(height,2))
 
 # directly set a value for direction vector
 def find_direction_vector(start_position:float,end_position:float) -> tuple:        

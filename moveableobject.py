@@ -33,7 +33,7 @@ class Moveable_Object(AnimatedSprite):
 
                  general_explosion_immunity:bool=None,self_explosion_immunity:bool=None,collision_type='rect',canRicochetOffWalls:bool=False,targetGameObjectTypePriorityList=None,
 
-                 x_metres_before_collision_detection:float=530,x_metres_before_homing_detection:float=1,collisionDetectionDistance:float=100,
+                 x_metres_before_collision_detection:float=530,x_metres_before_homing_detection:float=1,collisionDetectionDistanceInTiles:float=5,
 
                  is_immune_to:list=[],status_effect_immunity_tracker:dict={},can_gain_natural_immunity:bool=False,on_collision_effects:dict={},
 
@@ -164,7 +164,7 @@ class Moveable_Object(AnimatedSprite):
         self.can_collide = can_collide
         self.collision_type = collision_type
         self.inaccessible = inaccessible
-        self.collisionDetectionDistance = collisionDetectionDistance
+        self.collisionDetectionDistanceInTiles = collisionDetectionDistanceInTiles
         
 
         # interactions
@@ -434,6 +434,45 @@ class Moveable_Object(AnimatedSprite):
         self.is_active = True
         
         self.move_to(pos=pos,vertice=vertice)
+        
+    @property
+    def collisionDetectionDistance(self):
+        
+        # given tile size and number of tiles the collison should span, return collision distance
+        return find_diagonal_in_rectangle(width=configData.loadedConfigs['params']['tileSize']*self.collisionDetectionDistanceInTiles,height=configData.loadedConfigs['params']['tileSize']*self.collisionDetectionDistanceInTiles)
+    
+        
+    @property
+    def priorityGameObjectType(self):
+        
+        if not self.targetGameObjectTypePriorityList:
+            return None
+        
+        elif self.targetGameObjectTypePriorityList:
+            
+            # find if the top priority is in the list
+            topPriorityInActivePool = [goType for goType in self.targetGameObjectTypePriorityList if goType in objectManager.active_pool][0]
+            
+            return topPriorityInActivePool
+        
+    @property
+    def targetGameObject(self):
+        
+        # choose the closest game object of the priority
+        if self.priorityGameObjectType:
+            
+            # subset and find the closest obj
+            self._targetGameObject = min(objectManager.active_pool[self.priorityGameObjectType],key=lambda x:find_dist_between_points(self.hurtbox.center,x.hurtbox.center))
+
+        elif not self.priorityGameObjectType:
+            
+            self._targetGameObject = None
+            
+        return self._targetGameObject
+    
+    @targetGameObject.setter
+    def targetGameObject(self,value):
+        self._targetGameObject = value
         
     # get surrouinding tiles
     @property

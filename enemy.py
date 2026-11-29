@@ -113,37 +113,7 @@ class Enemy(Moveable_Object,Pathfinding,StateMachine):
         elif pos:
             self.pathing_end_pos = pos
 
-    @property
-    def priorityGameObjectType(self):
-        
-        if not self.targetGameObjectTypePriorityList:
-            return None
-        
-        elif self.targetGameObjectTypePriorityList:
-            
-            # find if the top priority is in the list
-            topPriorityInActivePool = [goType for goType in self.targetGameObjectTypePriorityList if goType in objectManager.active_pool][0]
-            
-            return topPriorityInActivePool
-        
-    @property
-    def targetGameObject(self):
-        
-        # choose the closest game object of the priority
-        if self.priorityGameObjectType:
-            
-            # subset and find the closest obj
-            self._targetGameObject = min(objectManager.active_pool[self.priorityGameObjectType],key=lambda x:find_dist_between_points(self.hurtbox.center,x.hurtbox.center))
-
-        elif not self.priorityGameObjectType:
-            
-            self._targetGameObject = None
-            
-        return self._targetGameObject
     
-    @targetGameObject.setter
-    def targetGameObject(self,value):
-        self._targetGameObject = value
     
 
     
