@@ -17,7 +17,7 @@ pygame.font.init()
 
 class Enemy(Moveable_Object,Pathfinding,StateMachine):
 
-    def __init__(self,targetGameObjectTypePriorityList=None,distanceToTriggerAttackState:float=30):
+    def __init__(self,distanceToTriggerAttackState:float=30):
 
         Moveable_Object.__init__(self)
         Pathfinding.__init__(self)
@@ -27,16 +27,9 @@ class Enemy(Moveable_Object,Pathfinding,StateMachine):
         self.movementx = [0,0] # index 0 is no movememnt, -1 left, 1 right
         self.movementy = [0,0] # index 0 is no movement, -1 up, 1 down
         
-        # game object that is a target for attack
-        self._targetGameObject = None
-        self.targetGameObjectTypePriorityList = targetGameObjectTypePriorityList or ['Distraction','Player']
-        
         # distance to the target game object that triggers some state change
         self.distanceToTriggerAttackState = distanceToTriggerAttackState
         
-        # target position for shooting
-        self.shooting_target_position = (0,0)
-
     # reinit
     def init(self):
 

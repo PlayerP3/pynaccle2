@@ -31,7 +31,7 @@ class Moveable_Object(AnimatedSprite):
 
                  sine_amplitude:float=10,sine_frequency:float=10,
 
-                 general_explosion_immunity:bool=None,self_explosion_immunity:bool=None,collision_type='rect',canRicochetOffWalls:bool=False,
+                 general_explosion_immunity:bool=None,self_explosion_immunity:bool=None,collision_type='rect',canRicochetOffWalls:bool=False,targetGameObjectTypePriorityList=None,
 
                  x_metres_before_collision_detection:float=530,x_metres_before_homing_detection:float=1,collisionDetectionDistance:float=100,
 
@@ -165,6 +165,7 @@ class Moveable_Object(AnimatedSprite):
         self.collision_type = collision_type
         self.inaccessible = inaccessible
         self.collisionDetectionDistance = collisionDetectionDistance
+        
 
         # interactions
         # is interacting
@@ -203,6 +204,8 @@ class Moveable_Object(AnimatedSprite):
         self.surroundingGameObjects  = []
         self._surroundingTiles = []
         self._surroundingGameObjects = []
+        self._targetGameObject = None
+        self.targetGameObjectTypePriorityList = targetGameObjectTypePriorityList
 
 
         # effect variables
@@ -862,11 +865,6 @@ class Moveable_Object(AnimatedSprite):
 
         self.move2()
 
-
-    
-
-    
-
     # apply damage function, handles death too
     def apply_damage(self,gameobj,damage:float):
 
@@ -967,17 +965,9 @@ class Moveable_Object(AnimatedSprite):
                 
     # what to do with object when not in frame
     def out_of_frame(self):
-        
         return 'kill'
 
     def apply_powerup_effect(self,pup:object):
-
-        if pup == 'Double Points':
-
-
-            pass
-
-
         pass
 
 

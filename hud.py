@@ -1,6 +1,7 @@
 import pygame,random,os,string,numpy,math,sys
 from .animatedsprite import AnimatedSprite,GameSprites
 from .screen import gameScreen
+from .configs import configData
 from pyglm import glm
 
 class HUD_element(AnimatedSprite):
@@ -46,15 +47,52 @@ class HUD_element(AnimatedSprite):
         self.hurtbox.height = self.hurtbox_height
 
         # calculate win pos based on xpercentage and ypercentage on screen, subtract 
-        # so now width ratio and hgeight ratio ranges from -1 to 1 because it assumes (0,0) as the starting point
-        x = ((- gameScreen.windows[self.surface_to_draw_on].win_width//2) + (gameScreen.windows[self.surface_to_draw_on].win_width * self.winPosWidthRatio))/gameScreen.windows[self.surface_to_draw_on].zoom
-        y = ((- gameScreen.windows[self.surface_to_draw_on].win_height//2) + (gameScreen.windows[self.surface_to_draw_on].win_height * self.winPosHeightRatio))/gameScreen.windows[self.surface_to_draw_on].zoom
+        # # so now width ratio and hgeight ratio ranges from -1 to 1 because it assumes (0,0) as the starting point
+        # x = ((- gameScreen.windows[self.surface_to_draw_on].win_width//2) + (gameScreen.windows[self.surface_to_draw_on].win_width * self.winPosWidthRatio))/gameScreen.windows[self.surface_to_draw_on].zoom
+        # y = ((- gameScreen.windows[self.surface_to_draw_on].win_height//2) + (gameScreen.windows[self.surface_to_draw_on].win_height * self.winPosHeightRatio))/gameScreen.windows[self.surface_to_draw_on].zoom
+        
+        #
+        x = (gameScreen.windows[self.surface_to_draw_on].win_width/2) * self.winPosWidthRatio
+        y = (gameScreen.windows[self.surface_to_draw_on].win_height/2) * self.winPosHeightRatio
 
         self.win_pos = (x,y)
 
-        self.hurtbox.center = self.win_pos
+        self.move_to((x,y))
 
         self.original_vars = {k:v for k,v in self.__dict__.items()}
+        
+    # move/teleport function
+    def move_to(self,pos:tuple,vertice:str="center"):
+
+        if vertice == "center":
+            self.hurtbox.center = (pos[0]+self.spawnOffsetX,pos[1]-self.spawnOffsetY)
+        
+        elif vertice == "topleft":
+            
+            posAdjustemntX = 0
+            posAdjustemntY = 0
+            
+            # if hurtbox size is bigger (or smaller) than the tile size of the game then we want to adjust the position so the sprite and everything still sits in the center
+            
+            # x adjust
+            if self.hurtbox.size[0] > configData.loadedConfigs['params']['tileSize']:
+                
+                posAdjustemntX = self.hurtbox.size[0]/2 - configData.loadedConfigs['params']['tileSize']/2
+                
+            elif self.hurtbox.size[0] < configData.loadedConfigs['params']['tileSize']:
+                            
+                posAdjustemntX = (self.hurtbox.size[0]/2 - configData.loadedConfigs['params']['tileSize']/2) * -1
+                
+            # y adjust
+            if self.hurtbox.size[1] > configData.loadedConfigs['params']['tileSize']:
+                
+                posAdjustemntY = self.hurtbox.size[1]/2 - configData.loadedConfigs['params']['tileSize']/2
+                
+            if self.hurtbox.size[1] < configData.loadedConfigs['params']['tileSize']:
+                            
+                posAdjustemntY = (self.hurtbox.size[1]/2 - configData.loadedConfigs['params']['tileSize']/2) * -1
+            
+            self.hurtbox.topleft = (pos[0]+self.spawnOffsetX-posAdjustemntX,pos[1]+self.spawnOffsetY-posAdjustemntY)
 
     # function to update some preoprty about the hud
     def update(self):
@@ -68,37 +106,79 @@ class HUD_element(AnimatedSprite):
         # draw
         self.submit_to_render()
         
+    def update_matrices(self):
+            
+        ### SIZE VECTOR ###
+        # define size vector
+        
+        
+        ### MODEL MATRIX ###
+        
+        # reset model matrix
+        self.modelMatrix = glm.mat4(1.0)
+        
+        # order is scale -> rotate -> translate
+    #     model = glm::translate(model, glm::vec3(0.5f * size.x, 0.5f * size.y, 0.0f)); 
+    # model = glm::rotate(model, glm::radians(rotate), glm::vec3(0.0f, 0.0f, 1.0f)); 
+    # model = glm::translate(model, glm::vec3(-0.5f * size.x, -0.5f * size.y, 0.0f));
+        # scale
+        # translate, y is negative because of pygame, we stop nmegating hurtbox here because the projection amtrix handles the convbersion from pygame to regular rendering
+        self.modelMatrix = glm.translate(self.modelMatrix,glm.vec3(self.hurtbox.centerx + self.sprite_offsetx,-self.hurtbox.centery - self.sprite_offsety,0))
+        
+        # top left origin adjustments
+        # self.modelMatrix = glm.translate(self.modelMatrix,glm.vec3(0.5*self.sizeVector.x,0.5*self.sizeVector.y,0))
+        
+        # rotate, vec3 is axis we want to rotate on
+        self.modelMatrix = glm.rotate(self.modelMatrix,glm.radians(float(-self.currentAngle)),glm.vec3(0,0,1))
+        
+        # self.modelMatrix = glm.translate(self.modelMatrix,glm.vec3(-0.5*self.sizeVector.x,-0.5*self.sizeVector.y,0))
+        
+        # scale x and y by zoom
+        self.modelMatrix = glm.scale(self.modelMatrix,glm.vec3(self.zoom*self.sizeVector.x*0.5,self.zoom*self.sizeVector.y*0.5,0))
+        
+        ### VIEW MATRIX ###
+        
+        # reset matrix
+        self.viewMatrix = glm.mat4(1.0)
+                
+        ### ORTHOGRAPHIC MATRIX ###
+        self.orthographicMatrix = glm.ortho((-gameScreen.windows[self.surface_to_draw_on].win_width/2)/gameScreen.zoom,(gameScreen.windows[self.surface_to_draw_on].win_width/2)/gameScreen.zoom,(-gameScreen.windows[self.surface_to_draw_on].win_height/2)/gameScreen.zoom,(gameScreen.windows[self.surface_to_draw_on].win_height/2)/gameScreen.zoom,0,100)
+    
+    
+    
     def set_default_uniforms(self):
         
         self.update_matrices()
-        # print(glm.value_ptr(self.modelMatrix))
-        # print(self.modelMatrix)
-        # print(numpy.array(self.modelMatrix))
-        
-        # print(gameScreen.shaderPrograms[self.shader].get('memSlot','Rawr'))
-        # print(gameScreen.shaderPrograms[self.shader].get('modelMatrix','NOPEEEE'))
 
         gameScreen.shaderPrograms[self.shader]['memSlot'] = 0
-        # gameScreen.shaderPrograms[self.shader]['alpha'] = self.alpha
-        # gameScreen.shaderPrograms[self.shader]['screenSize'] = (gameScreen.windows[self.surface_to_draw_on].win_width,gameScreen.windows[self.surface_to_draw_on].win_height)
-        # gameScreen.shaderPrograms[self.shader]['spriteSize'] = self.sprite.get_size()
-        # gameScreen.shaderPrograms[self.shader]['spriteOffset'] = (self.sprite_offsetx,self.sprite_offsety)
-        # gameScreen.shaderPrograms[self.shader]['position'] = (self.hurtbox.center)
-        # gameScreen.shaderPrograms[self.shader]['rotation'] = math.radians(float(self.direction))
-        # gameScreen.shaderPrograms[self.shader]['bgOffset'] = (0,0)
-        # gameScreen.shaderPrograms[self.shader]['zoom'] = self.zoom
-        # gameScreen.shaderPrograms[self.shader]['screenZoom'] = gameScreen.windows[self.surface_to_draw_on].zoom
-
-
+        gameScreen.shaderPrograms[self.shader]['alpha'] = self.alpha
         gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
         gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)
         gameScreen.shaderPrograms[self.shader]['orthographicMatrix'].write(self.orthographicMatrix)
+        
 
+    # add shader dependent uniforms
     def set_shader_dependent_uniforms(self):
-        
-        return
-        
 
+        if self.shader == 'dissolve':
+
+            self.dissolveTimer.start_timer()
+            self.dissolveTimer.run_timer()
+
+            # add uniforms
+            gameScreen.shaderPrograms[self.shader]['dissolveValue'] = self.dissolveTimer.elapsed_time
+            self.noiseTexture.use(1)
+            gameScreen.shaderPrograms[self.shader]['dissolveTexture'] = 1
+
+        elif self.shader == 'liquidfill':
+
+            self.dissolveTimer.start_timer()
+            self.dissolveTimer.run_timer()
+
+            # add uniforms
+            gameScreen.shaderPrograms[self.shader]['fV'] = 0.3
+            gameScreen.shaderPrograms[self.shader]['TIME'] = self.dissolveTimer.elapsed_time
+    
     def new_zoom_position(self):
 
         x = ((- gameScreen.windows[self.surface_to_draw_on].win_width//2) + (gameScreen.windows[self.surface_to_draw_on].win_width * self.winPosWidthRatio))/gameScreen.windows[self.surface_to_draw_on].zoom
@@ -166,7 +246,7 @@ class HUD():
 
                 hudElement.display = True
 
-                hudElement.new_zoom_position()
+                # hudElement.new_zoom_position()
         
 
 

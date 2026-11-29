@@ -24,13 +24,13 @@ class ContextManager():
         self.renderObjects = {}
 
         # create buffer
-        # self.quadBuffer = self.ctx.buffer(data=array('f',[
-        #                     # pos xy uv-cords xy
-        #                     -1.0,1.0,0.0,0.0, #tl
-        #                     1.0,1.0,1.0,0.0, # tr
-        #                     -1.0,-1.0,0.0,1.0, # bl
-        #                     1.0,-1.0,1.0,1.0, # br
-        #                 ]))
+        self.quadBuffer = self.ctx.buffer(data=array('f',[
+                            # pos xy uv-cords xy
+                            -1.0,1.0,0.0,0.0, #tl
+                            1.0,1.0,1.0,0.0, # tr
+                            -1.0,-1.0,0.0,1.0, # bl
+                            1.0,-1.0,1.0,1.0, # br
+                        ]))
         
         # using topleft positions
         # self.quadBuffer = self.ctx.buffer(data=array('f',[
@@ -41,13 +41,13 @@ class ContextManager():
         #                                     1.0,0.0,1.0,1.0, # br
         #                                 ]))
         
-        self.quadBuffer = self.ctx.buffer(data=array('f',[
-                                    # pos xy uv-cords xy
-                                    -0.5,0.5,0.0,0.0, #tl
-                                    0.5,0.5,1.0,0.0, # tr
-                                    -0.5,-0.5,0.0,1.0, # bl
-                                    0.5,-0.5,1.0,1.0, # br
-                                ]))
+        # self.quadBuffer = self.ctx.buffer(data=array('f',[
+        #                             # pos xy uv-cords xy
+        #                             -0.5,0.5,0.0,0.0, #tl
+        #                             0.5,0.5,1.0,0.0, # tr
+        #                             -0.5,-0.5,0.0,1.0, # bl
+        #                             0.5,-0.5,1.0,1.0, # br
+        #                         ]))
         
         # switch uvs so its flipped aorund ( dont know wyhy yet but this is what im following (framebuffers opengl))
         self.winquadBuffer = self.ctx.buffer(data=array('f',[
@@ -676,13 +676,13 @@ class Window():
         # model = glm::translate(model, glm::vec3(-0.5f * size.x, -0.5f * size.y, 0.0f));
             # scale
         # translate, y is negative because of pygame
-        self.modelMatrix = glm.translate(self.modelMatrix,glm.vec3(0,0,0))
+        # self.modelMatrix = glm.translate(self.modelMatrix,glm.vec3(0,0,0))
         
-        # # rotate, vec3 is axis we want to rotate on
-        self.modelMatrix = glm.rotate(self.modelMatrix,0,glm.vec3(0,0,1))
+        # # # rotate, vec3 is axis we want to rotate on
+        # self.modelMatrix = glm.rotate(self.modelMatrix,0,glm.vec3(0,0,1))
         
-        # # scale x and y by zoom
-        self.modelMatrix = glm.scale(self.modelMatrix,glm.vec3(self.zoom*self.sizeVector.x,self.zoom*self.sizeVector.y,0))
+        # # # scale x and y by zoom
+        # self.modelMatrix = glm.scale(self.modelMatrix,glm.vec3(self.zoom*self.sizeVector.x,self.zoom*self.sizeVector.y,0))
         
         ### VIEW MATRIX ###
         
@@ -695,7 +695,7 @@ class Window():
         ### ORTHOGRAPHIC MATRIX ###
         self.orthographicMatrix = glm.mat4()
         # self.orthographicMatrix = glm.ortho(0,gameScreen.windows[self.surface_to_draw_on].win_width,0,gameScreen.windows[self.surface_to_draw_on].win_height,0,0.1)
-        self.orthographicMatrix = glm.ortho((-gameScreen.fullscreen_width/2)/gameScreen.zoom,(gameScreen.fullscreen_width/2)/gameScreen.zoom,(-gameScreen.fullscreen_height/2)/gameScreen.zoom,(gameScreen.fullscreen_height/2)/gameScreen.zoom,0,100)
+        # self.orthographicMatrix = glm.ortho((-gameScreen.fullscreen_width/2)/gameScreen.zoom,(gameScreen.fullscreen_width/2)/gameScreen.zoom,(-gameScreen.fullscreen_height/2)/gameScreen.zoom,(gameScreen.fullscreen_height/2)/gameScreen.zoom,0,100)
 
     def set_default_uniforms(self):
             

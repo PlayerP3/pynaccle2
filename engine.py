@@ -67,7 +67,7 @@ class Engine(GameStateMachine):
 
     # def init(self,states:dict={},beginningState:str='START',tilemapPath:str='',classMappings:dict={},player:object=None,tileSize:int=32):
     def init(self,states:dict={},beginningState:str='SPLASH',tilemapJSONDir:str='tilemaps',classMappings:dict={},
-             windows:str='configs/config_window.json',hitboxMetadataJSON:str='',configs:list=[],gameObjectClass_inactivePoolNumber:dict={}):
+             windows:str='configs/config_window.json',hitboxMetadataJSON:str='',configDir:str='',gameObjectClass_inactivePoolNumber:dict={}):
 
         # set path to game
         # self.gamePath = gamePath
@@ -86,9 +86,12 @@ class Engine(GameStateMachine):
         self.state = self.states[beginningState]
         
         # store configs
-        if configs:
+        if configDir:
+            
+            configs = [f"{configDir}/{i}" for i in os.listdir(configDir)]
+            
             for f in configs:
-    
+                    
                 # add the config to the object
                 self.configData.add_config(f)
         

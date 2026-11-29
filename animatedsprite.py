@@ -24,7 +24,7 @@ class AnimatedSprite():
                  text_colour:str='green',surface_to_draw_on:str='win',penToUse='arial20',ignoreCameraOffset:bool=False,padding:int=10,zoom:float=1,
 
                  name:str='AnimatedSprite',img_path:str=os.path.join(os.path.dirname(__file__),'Sprites','Cards','Hearts','1_23x36.png'),img_width:int=32,img_width_scale:int=1,img_height:int=32,img_height_scale:int=1,
-                 spriteWidth:float=32,spriteWidthScale:float=1,spriteHeight:float=32,spriteHeightScale:float=1,hasSpriteSheet:bool=False,animation_delay:int=1,animation_speed:float=1,alpha:float=1.0,
+                 spriteWidth:float=32,spriteWidthScale:float=1,spriteHeight:float=32,spriteHeightScale:float=1,spriteRotation:float=0,hasSpriteSheet:bool=False,animation_delay:int=1,animation_speed:float=1,alpha:float=1.0,
                  dissolveTimerSpeed:float=1/2,
 
                  draw_sine_wave_speed:float=1,draw_sine_wave_amplitude:float=1,
@@ -61,6 +61,7 @@ class AnimatedSprite():
         # self.alpha_timer = Timer()
         self.sprite_offsetx = sprite_offsetx
         self.sprite_offsety = sprite_offsety
+        self.spriteRotation = spriteRotation
         self.spawnOffsetX = spawnOffsetX
         self.spawnOffsetY = spawnOffsetY
         self.spawnLocation = (0,0)
@@ -133,6 +134,7 @@ class AnimatedSprite():
         self.spriteHeight = spriteHeight
         self.spriteWidthScale = spriteWidthScale
         self.spriteHeightScale = spriteHeightScale
+        self._sizeVector = None
 
         # clearance value
         self.clearance = 1
@@ -423,10 +425,11 @@ class AnimatedSprite():
         directionVectorX,directionVectorY,angleOffset = directionVectorXYA
         
         if angleOffset == 0:
-            current_angle = math.atan2(directionVectorY,directionVectorX) # add offset of 45 degrees
-            self._currentAngle = math.floor((math.degrees(current_angle)+90)% 360)
             
-        elif angleOffset != 0:
+            # in degrees
+            self._currentAngle = math.atan2(directionVectorY,directionVectorX)*180/math.pi + self.spriteRotation
+            
+        elif angleOffset != 0:            
             self._currentAngle += angleOffset
         
     # shader vars
@@ -446,11 +449,16 @@ class AnimatedSprite():
             for n in nameVal:
                 gameScreen.shaderPrograms[self.shader][n] = nameVal[n]
                 
+                
+    @property
+    def sizeVector(self):
+        self._sizeVector = glm.vec2(*self.sprite.get_size())
+        return self._sizeVector
+    
     def update_matrices(self):
         
         ### SIZE VECTOR ###
         # define size vector
-        self.sizeVector = glm.vec2(*self.sprite.get_size())
         
         
         ### MODEL MATRIX ###
@@ -475,7 +483,7 @@ class AnimatedSprite():
         # self.modelMatrix = glm.translate(self.modelMatrix,glm.vec3(-0.5*self.sizeVector.x,-0.5*self.sizeVector.y,0))
         
         # scale x and y by zoom
-        self.modelMatrix = glm.scale(self.modelMatrix,glm.vec3(self.zoom*self.sizeVector.x,self.zoom*self.sizeVector.y,0))
+        self.modelMatrix = glm.scale(self.modelMatrix,glm.vec3(self.zoom*self.sizeVector.x*0.5,self.zoom*self.sizeVector.y*0.5,0))
         
         ### VIEW MATRIX ###
         
@@ -498,15 +506,6 @@ class AnimatedSprite():
         self.update_matrices()
 
         gameScreen.shaderPrograms[self.shader]['memSlot'] = 0
-        # gameScreen.shaderPrograms[self.shader]['alpha'] = self.alpha
-        # gameScreen.shaderPrograms[self.shader]['screenSize'] = (gameScreen.windows[self.surface_to_draw_on].win_width,gameScreen.windows[self.surface_to_draw_on].win_height)
-        # gameScreen.shaderPrograms[self.shader]['spriteSize'] = self.sprite.get_size()
-        # gameScreen.shaderPrograms[self.shader]['spriteOffset'] = (self.sprite_offsetx,self.sprite_offsety)
-        # gameScreen.shaderPrograms[self.shader]['position'] = (self.hurtbox.topleft)
-
-        # gameScreen.shaderPrograms[self.shader]['rotation'] = math.radians(float(-self.direction))
-        # gameScreen.shaderPrograms[self.shader]['bgOffset'] = (gameScreen.windows[self.surface_to_draw_on].bg_offset_x,gameScreen.windows[self.surface_to_draw_on].bg_offset_y)
-        
         gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
         gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)
         gameScreen.shaderPrograms[self.shader]['orthographicMatrix'].write(self.orthographicMatrix)
