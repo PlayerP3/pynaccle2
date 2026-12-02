@@ -11,6 +11,7 @@ from .hud import overlay
 from .inventory import gameInventory
 from .configs import configData
 from .quest import questManager
+from .reticle import Reticle
 # from .shaders import context
 
 
@@ -56,6 +57,8 @@ class Engine(GameStateMachine):
         self.inventory = gameInventory
         self.configData = configData 
         self.questManager = questManager
+        self.reticle = None
+        self.reticleChoice = None
 
         # create vars
         self.tileSize = None
@@ -127,6 +130,12 @@ class Engine(GameStateMachine):
             for gameObjectClass,inactivePoolNumber in gameObjectClass_inactivePoolNumber.items():
                 
                 self.objectManager.inactive_pool[gameObjectClass.__name__] = [gameObjectClass() for i in range(inactivePoolNumber)]
+                
+        # init game reticle
+        self.reticle = Reticle()
+        self.reticle.parentNode = self
+        self.reticleChoice = configData.loadedConfigs['params']['gameReticleChoice']
+        self.reticle.init()
 
     def run(self):
 
