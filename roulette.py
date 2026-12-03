@@ -167,9 +167,6 @@ class Roulette(Interactable):
     def update_data(self):
 
         self.update_position()
-        
-        print(self.animationPlayer.currentFrameNumber)
-
 
     def filter_cycle_options(self):
     

@@ -1,9 +1,11 @@
 import pygame,random,json,os,math,sys
+import numpy as np
 from pygame.math import Vector2
 from .moveableobject import Moveable_Object
 from .utils import *
 from .timer import Timer
 from .objectsystem import objectManager
+from .configs import configData
 
 # from statemachine import StateMachine
 
@@ -16,6 +18,8 @@ class Weapon():
                 casted_rays:int=2,raycast_depth:int=1,raycast_width:int=1,raycast_angle_offset:int=0,
                 
                 shot_spread_pattern:str='perfect',shot_spread_number:int=0,is_dual_wield:bool=False,dualWieldCopy:str='same',img_path:str='',
+                
+                recoilChance:float=0,maxRecoilChance:float=0,recoilChanceBuildUpRate:int=0,recoilStrength:float=0,
 
                 inWeaponBox:bool = True):
 
@@ -58,6 +62,15 @@ class Weapon():
 
         # trigger reset speeed contorls tbns
         self.triggerResetSpeed = triggerResetSpeed
+        
+        # prob of recoil
+        self.recoilChance = recoilChance
+        self.maxRecoilChance = maxRecoilChance
+        self.recoilChanceBuildUpRate = recoilChanceBuildUpRate
+        
+        # strength of recoil i.e the max intensity of the angle change
+        self.recoilStrength = recoilStrength
+                
 
         # timers
         self.shooting_timer = Timer(timer_replay=True)
@@ -69,6 +82,8 @@ class Weapon():
         self.raycast_width = raycast_width
         self.raycast_angle_offset = raycast_angle_offset
 
+        self.original_vars = None
+        
         # whether it appear in weapon box or not
         self.inWeaponBox = inWeaponBox
 
@@ -240,7 +255,7 @@ class Weapon():
 
                 # third conditional means we only ever try to run this code if there is atually a bullet in the inactive pool to use
                 if not bullet.is_active and not bullet.fired and objectManager.inactive_pool[bullet_object]: # second condiitonal prevents bullet being fired twice until reload. this is important because after bullets collided they are sent back to the inactive pool, but we dont want inactive bullets that have already been fired
-
+                    
                     # set projectile manager
                     bullet.projectile_manager = self
 
@@ -259,7 +274,7 @@ class Weapon():
                     # setting start and target pos
                     bullet.start_position = self.shooting_start_position
                     bullet.hurtbox.center = self.shooting_start_position
-                    bullet.target_position = self.final_endpoints[i]
+                    bullet.target_position = self.apply_recoil(self.final_endpoints[i])
 
                     bullet.length_to_target = (Vector2(bullet.target_position) - Vector2(bullet.hurtbox.center)).length()
 
@@ -378,7 +393,38 @@ class Weapon():
             if not self.projectile_queue:
                 self.burst_countdown_active = True
 
-        pass
+    
+    def apply_recoil(self,pos:tuple):
+        
+        # change target pos depending on recoil
+        if proc(self.recoilChance):
+            
+            # pick a random angle between the recoil strength
+            rotationDirection = random.uniform(-self.recoilStrength,self.recoilStrength)
+            
+            # rotationDirection = proc_using_weights({-self.recoilStrength:0.5,self.recoilStrength:0.5})
+            
+            return rotate_2d_vector(pos[0],pos[1],rotationDirection)
+        
+        return pos
+    
+    def change_recoil_chance(self,change:str):
+        
+        # initial recoil value is considered max recoil
+        
+        if change == 'increase':
+            
+            self.recoilChance = np.clip(self.recoilChance + (self.recoilChanceBuildUpRate*configData.loadedConfigs['params']['gameDelta']),self.original_vars['recoilChance'],self.maxRecoilChance)
+            
+        elif change == 'decrease':
+                    
+            self.recoilChance = np.clip(self.recoilChance - (self.recoilChanceBuildUpRate*configData.loadedConfigs['params']['gameDelta']),self.original_vars['recoilChance'],self.maxRecoilChance)
+        
+    def reset_recoil_chance(self):
+        
+        self.recoilChance = self.original_vars['recoilChance']
+        
+            
 
 
 class Bullet(Moveable_Object):

@@ -80,7 +80,6 @@ class RenderObject(AnimatedSprite):
 
     def render(self):
 
-        print(self.__class__.__name__)
 
         # run surf to textyre
         self.surf_to_texture()

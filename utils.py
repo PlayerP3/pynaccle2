@@ -747,3 +747,6 @@ def find_surrounding_tiles(pos:tuple,tile_width:int,tile_height:int) -> list:
 
     return all_neighbours
 
+def rotate_2d_vector(x:float,y:float,angle:int):
+    angle=math.radians(angle)
+    return (math.cos(angle)*x - math.sin(angle)*y, math.sin(angle)*x + math.cos(angle)*y)

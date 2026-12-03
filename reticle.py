@@ -69,4 +69,5 @@ class Reticle(Moveable_Object):
     def update(self):
         self.move_to(self.gameworldMousePos,vertice='center')
         self.submit_to_render()
+        
 

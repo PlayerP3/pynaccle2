@@ -7,7 +7,7 @@ from .screen import gameScreen
 
 class Raycast():
 
-    def __init__(self,casted_rays:int=1,raycast_depth:int=1,raycast_width:int=10,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0)):
+    def __init__(self,casted_rays:int=1,raycast_depth:int=96,raycast_width:int=10,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0)):
 
         self.display = False
         self.casted_rays = casted_rays
@@ -34,7 +34,7 @@ class Raycast():
             setattr(self,att,val)
 
     # store the raycast which is the raynumbers and then the actual ray/line
-    def get_raycast(self):
+    def update_raycast(self):
 
         # if target and start are the same return nothing 
         self.raynumber_ray = find_raycast2(starting_position=self.starting_position,target_position=self.target_position,casted_rays=self.casted_rays,
@@ -332,7 +332,7 @@ class Raycast():
     # function to display the raycast
     def apply_fog_of_war(self):
 
-        self.get_raycast()
+        self.update_raycast()
 
         self.find_objects_colliding_with_raycast()
 
@@ -342,7 +342,7 @@ class Raycast():
     def detect_collision_with_raycast(self):
 
         # create raycast
-        self.get_raycast()
+        self.update_raycast()
 
         # find objects colliding with it
         self.find_objects_colliding_with_raycast()
