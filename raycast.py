@@ -3,9 +3,10 @@ from pygame.math import Vector2
 from .objectsystem import objectManager
 from .utils import *
 from .screen import gameScreen
+from .animatedsprite import AnimatedSprite
 
 
-class Raycast():
+class Raycast(AnimatedSprite):
 
     def __init__(self,casted_rays:int=1,raycast_depth:int=96,raycast_width:int=10,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0)):
 
@@ -25,6 +26,8 @@ class Raycast():
         self.fow_raycast_depth = 30
         self.fow_raycast_width = 100
         self.fow_raycast_angle_offset = 180
+        
+        super().__init__()
 
     # reinit
     def init(self,attributes:dict={}):
@@ -32,6 +35,8 @@ class Raycast():
         for att,val in attributes.items():
 
             setattr(self,att,val)
+            
+        super().init_sprite()
 
     # store the raycast which is the raynumbers and then the actual ray/line
     def update_raycast(self):

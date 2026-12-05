@@ -32,22 +32,15 @@ class ContextManager():
                             1.0,-1.0,1.0,1.0, # br
                         ]))
         
-        # using topleft positions
-        # self.quadBuffer = self.ctx.buffer(data=array('f',[
-        #                                     # pos xy uv-cords xy
-        #                                     0.0,1.0,0.0,0.0, #tl
-        #                                     1.0,1.0,1.0,0.0, # tr
-        #                                     0.0,0.0,0.0,1.0, # bl
-        #                                     1.0,0.0,1.0,1.0, # br
-        #                                 ]))
-        
-        # self.quadBuffer = self.ctx.buffer(data=array('f',[
-        #                             # pos xy uv-cords xy
-        #                             -0.5,0.5,0.0,0.0, #tl
-        #                             0.5,0.5,1.0,0.0, # tr
-        #                             -0.5,-0.5,0.0,1.0, # bl
-        #                             0.5,-0.5,1.0,1.0, # br
-        #                         ]))
+        # create buffer
+        self.sdfBuffer = self.ctx.buffer(data=array('f',[
+                            # pos xy uv-cords xy
+                            -1.0,1.0, #tl
+                            1.0,1.0, # tr
+                            -1.0,-1.0, # bl
+                            1.0,-1.0, # br
+                        ]))
+                
         
         # switch uvs so its flipped aorund ( dont know wyhy yet but this is what im following (framebuffers opengl))
         self.winquadBuffer = self.ctx.buffer(data=array('f',[
@@ -98,6 +91,8 @@ class ContextManager():
             if shader == 'default_windows':
                 self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.winquadBuffer,'2f 2f','vertexPosition','textureCoordinate')])
             
+            elif shader == 'segment_sdf':
+                self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.sdfBuffer,'2f','vertexPosition')])
             else:  
                 self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.quadBuffer,'2f 2f','vertexPosition','textureCoordinate')])
  
@@ -116,6 +111,7 @@ class Screen(ContextManager):
         # get exact width and height of the full screen once the window has been made full screen, this is needed for centering the player
         self.fullscreen_width = pygame.display.Info().current_w
         self.fullscreen_height = pygame.display.Info().current_h
+
         
         # print(self.fullscreen_width,self.fullscreen_height)
         # sys.exit()
