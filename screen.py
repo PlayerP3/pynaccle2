@@ -253,10 +253,11 @@ class Window():
 
 
     # change camera based on obj
-    def track_object(self,focus):
+    def track_object(self):
         
-        self.bg_offset_x = self.win.get_width()/2 - focus.hurtbox.centerx
-        self.bg_offset_y = self.win.get_height()/2 - focus.hurtbox.centery
+        offset = Vector2(self.focus) - Vector2(self.pos)
+        self.bg_offset_x = 0.5 - offset.x
+        self.bg_offset_y = 0.5 - offset.y
 
     # change camera based on obj
     def track_object_spring(self):

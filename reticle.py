@@ -39,17 +39,17 @@ class Reticle(Moveable_Object):
         pass
     
     @property
-    def ndcMousePos(self):
+    def screenMousePos(self):
         return pygame.mouse.get_pos()
     
     @property
     def gameworldMousePos(self):
         
         # given screen width, and screen height express mouse pos on a scale of -1 to 1
-        ndcX = (self.ndcMousePos[0]/gameScreen.fullscreen_width - 0.5) * 2 
-        ndcY = (self.ndcMousePos[1]/gameScreen.fullscreen_height - 0.5) * -2 
+        ndcX = (self.screenMousePos[0]/gameScreen.fullscreen_width - 0.5) * 2 
+        ndcY = (self.screenMousePos[1]/gameScreen.fullscreen_height - 0.5) * -2 
         
-        # add offset, dont need it now, but when we add camera offset back it will be adjusting this view matrix
+        # add camera offset
         viewMatrix = glm.mat4(1.0)
         viewMatrix = glm.translate(viewMatrix,glm.vec3(gameScreen.windows[self.surface_to_draw_on].bg_offset_x,-gameScreen.windows[self.surface_to_draw_on].bg_offset_y,0))
         
@@ -63,6 +63,8 @@ class Reticle(Moveable_Object):
         
         # get mouse x and y by taking inverse
         newMousePos = inverseMatrix * glm.vec4(ndcX,ndcY,0,1)
+        
+        print(newMousePos.x,-newMousePos.y)
         
         return (newMousePos.x,-newMousePos.y)
     

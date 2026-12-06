@@ -42,8 +42,6 @@ class Idle(State):
        
         self.end_condition()
         
-        print(self.parent_node.animationPlayer.currentFrameNumber)
-
     # wall collision check
     def collision_check(self,axis:str='y'):
 
