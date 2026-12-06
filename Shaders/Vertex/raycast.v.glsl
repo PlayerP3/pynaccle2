@@ -1,0 +1,13 @@
+#version 330 core
+
+
+uniform mat4 modelMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 orthographicMatrix;
+
+in vec2 vertexPosition;
+ 
+void main() {
+
+    gl_Position = orthographicMatrix * viewMatrix * modelMatrix * vec4(vertexPosition, 0.0, 1.0);
+}

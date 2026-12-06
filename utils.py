@@ -321,7 +321,7 @@ def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:i
 
     # get the angle of the line going from the player center to the mouse
     player_angle = math.atan2(direction_vectorY,direction_vectorX) + raycast_angle_offset # this can be offset
-
+#
     # given the mouse as the end point, calculate what the max depth is, just use the x pos to find the depth
     # max_depth = (target_point_to_stop_at[0] - starting_point[0])/math.sin(player_angle)
 

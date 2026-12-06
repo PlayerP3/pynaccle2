@@ -9,6 +9,7 @@ from .globs import delta
 from .screen import gameScreen
 from .pens import *
 from .animatedsprite import AnimatedSprite,GameSprites
+
 class SDF(AnimatedSprite):
     
     def __init__(self):
@@ -37,7 +38,7 @@ class SDF(AnimatedSprite):
                 
     @property
     def sizeVector(self):
-        self._sizeVector = glm.vec2(32,32)
+        self._sizeVector = glm.vec2(self.spriteWidth,self.spriteHeight)
         return self._sizeVector
  
         
@@ -80,10 +81,9 @@ class SDF(AnimatedSprite):
 class LineSegment(SDF):
     
     def __init__(self):
-        self.xx = 0
-        self.yy = 0
         
-        self.arrayOfLines = []
+        self.lineStartWorldPos = (0,0)
+        self.lineEndWorldPos = (0,0)
                 
         super().__init__()
             
@@ -91,12 +91,12 @@ class LineSegment(SDF):
             
         self.update_matrices()
 
-        gameScreen.shaderPrograms[self.shader]['lineStartWorldPos'] = (32,32)
-        gameScreen.shaderPrograms[self.shader]['lineEndWorldPos'] = (-32,-32)
+        gameScreen.shaderPrograms[self.shader]['lineStartWorldPos'] = self.lineStartWorldPos
+        gameScreen.shaderPrograms[self.shader]['lineEndWorldPos'] = self.lineEndWorldPos
         gameScreen.shaderPrograms[self.shader]['viewportSize'] = glm.vec2(gameScreen.windows[self.surface_to_draw_on].win_width,gameScreen.windows[self.surface_to_draw_on].win_height)
         gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
         gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)
         gameScreen.shaderPrograms[self.shader]['orthographicMatrix'].write(self.orthographicMatrix)
             
         super().set_default_uniforms()
-    pass
+    

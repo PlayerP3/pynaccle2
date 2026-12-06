@@ -4,6 +4,7 @@ from pygame.math import Vector2
 from .moveableobject import Moveable_Object
 from .utils import *
 from .timer import Timer
+from .raycast import Raycast
 from .objectsystem import objectManager
 from .configs import configData
 
@@ -70,6 +71,9 @@ class Weapon():
         
         # strength of recoil i.e the max intensity of the angle change
         self.recoilStrength = recoilStrength
+        
+        # set raycast
+        self.raycast = Raycast()
                 
 
         # timers
@@ -98,6 +102,9 @@ class Weapon():
         # set speed for reload timer
         self.reloading_timer.timer_speed = self.reload_speed
         self.shooting_timer.timer_speed = self.fire_rate
+        
+        # raycast init
+        self.raycast.init()
     
     # reloading
     def reloading_ammo(self):
@@ -153,6 +160,22 @@ class Weapon():
                 # now ensure the max ammo capacity never goes below 0
                 self.total_ammo_stock = max(0,self.total_ammo_stock)
 
+    # visualise raycast
+    def visualise_raycast(self) -> None:
+        
+        # set raycast pos at player pos
+        self.raycast.hurtbox.center = self.wielded_by.hurtbox.center
+        
+        # set target and start pos
+        self.raycast.starting_position = self.wielded_by.hurtbox.center 
+        self.raycast.target_position = self.wielded_by.shooting_target_position
+        
+        # find raycast
+        self.raycast.update_raycast()
+        
+        # submit to render
+        self.raycast.submit_to_render()
+        
     
 
     # can shot be fired for normal gun shooting

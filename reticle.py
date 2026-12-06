@@ -64,7 +64,7 @@ class Reticle(Moveable_Object):
         # get mouse x and y by taking inverse
         newMousePos = inverseMatrix * glm.vec4(ndcX,ndcY,0,1)
         
-        print(newMousePos.x,-newMousePos.y)
+        # print(newMousePos.x,-newMousePos.y)
         
         return (newMousePos.x,-newMousePos.y)
     

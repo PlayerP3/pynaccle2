@@ -3,22 +3,31 @@ from pygame.math import Vector2
 from .objectsystem import objectManager
 from .utils import *
 from .screen import gameScreen
-from .animatedsprite import AnimatedSprite
+from .sdf import SDF
+from pyglm import glm
 
 
-class Raycast(AnimatedSprite):
+class Raycast(SDF):
 
-    def __init__(self,casted_rays:int=1,raycast_depth:int=96,raycast_width:int=10,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0)):
+    def __init__(self,casted_rays:int=3,raycast_depth:int=96,raycast_width:int=10,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0),drawRaycast:bool = False):
 
+        super().__init__()
+        
+        self.shader = 'raycast'
         self.display = False
         self.casted_rays = casted_rays
         self.raycast_depth = raycast_depth
+        self.drawRaycast = drawRaycast
         self.raycast_width = raycast_width
         self.raycast_angle_offset = raycast_angle_offset
         self.starting_position = starting_position
         self.target_position = target_position
+        self.zlayer_drawing = 2
         self.objects_colliding_with_raycast = {} # stores the ray number and the objects e.g 0 : [wall,player]
         self.raynumber_ray = {}
+
+        self.spriteWidth = 160
+        self.spriteHeight = 160
         
 
         # fog of war circular raycast var
@@ -27,7 +36,7 @@ class Raycast(AnimatedSprite):
         self.fow_raycast_width = 100
         self.fow_raycast_angle_offset = 180
         
-        super().__init__()
+        
 
     # reinit
     def init(self,attributes:dict={}):
@@ -37,12 +46,30 @@ class Raycast(AnimatedSprite):
             setattr(self,att,val)
             
         super().init_sprite()
+        
+    def set_default_uniforms(self):
+                
+        self.update_matrices()
+
+        # get middle line
+        middleLine = self.get_middle_line()
+        
+        print(self.target_position,'tt')
+        gameScreen.shaderPrograms[self.shader]['lineStartWorldPos'] = Vector2(self.starting_position)
+        gameScreen.shaderPrograms[self.shader]['lineEndWorldPos'] = Vector2(self.target_position)
+        gameScreen.shaderPrograms[self.shader]['raycastWidth'] = self.raycast_width
+        gameScreen.shaderPrograms[self.shader]['raycastDepth'] = self.raycast_depth
+        gameScreen.shaderPrograms[self.shader]['raycastNumber'] = self.casted_rays
+        gameScreen.shaderPrograms[self.shader]['viewportSize'] = glm.vec2(gameScreen.windows[self.surface_to_draw_on].win_width,gameScreen.windows[self.surface_to_draw_on].win_height)
+        gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
+        gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)
+        gameScreen.shaderPrograms[self.shader]['orthographicMatrix'].write(self.orthographicMatrix)
 
     # store the raycast which is the raynumbers and then the actual ray/line
     def update_raycast(self):
 
         # if target and start are the same return nothing 
-        self.raynumber_ray = find_raycast2(starting_position=self.starting_position,target_position=self.target_position,casted_rays=self.casted_rays,
+        self.raynumber_ray = find_raycast(starting_point=self.starting_position,target_point_to_stop_at=self.target_position,number_of_casted_rays=self.casted_rays,
                       raycast_depth=self.raycast_depth,raycast_width=self.raycast_width,raycast_angle_offset=self.raycast_angle_offset)
 
     def get_middle_line(self):
