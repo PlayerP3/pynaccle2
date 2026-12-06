@@ -25,7 +25,7 @@ float sdSegment( in vec2 p, in vec2 a, in vec2 b )
 void main() {
 
     // set default f color
-    // f_color = vec4(0,0,0,255);
+    f_color = vec4(0,0,0,0);
 
     // find distance between points
     float depth = length(lineStartWorldPos-lineEndWorldPos);
@@ -64,18 +64,21 @@ void main() {
         float NDCy = ((gl_FragCoord.y)/viewportSize.y - 0.5) * 2; 
         mat4 invMatrix = inverse(orthographicMatrix*viewMatrix);
         vec4 pointWorldPos = invMatrix * vec4(NDCx,NDCy,0,1);
+        float px = 2.0/680;
 
         // - world pos because of python coordinate system being negative
         float d = sdSegment(vec2(pointWorldPos.x,-pointWorldPos.y),lineStartWorldPos,vec2(endPosX,endPosY));
 
         if ( d <= 0.6) {
-            f_color = vec4(1.0, 0.0, 0.0, 1.0);
+            vec3 col = vec3(0.65,0.85,1.0);
+            col *= 1.0 - exp2(-12.0*abs(d));
+            col *= 0.8 + 0.2*cos(120.0*d);
+            col = mix( col, vec3(1.0), smoothstep(1.5*px,0.0,abs(d)-0.002) );
+            f_color = vec4(col,1.0);
         }
+        
 
-        // else{
-        //     f_color = vec4(0,0,0,255);
-            
-        // }
+        
     }
     
     
