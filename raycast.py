@@ -9,7 +9,7 @@ from pyglm import glm
 
 class Raycast(SDF):
 
-    def __init__(self,casted_rays:int=3,raycast_depth:int=96,raycast_width:int=10,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0),drawRaycast:bool = False):
+    def __init__(self,casted_rays:int=3,raycast_depth:int=96,raycast_width:int=40,raycast_angle_offset:float=0,starting_position:tuple=(0,0),target_position:tuple=(0,0),drawRaycast:bool = False):
 
         super().__init__()
         
@@ -26,8 +26,8 @@ class Raycast(SDF):
         self.objects_colliding_with_raycast = {} # stores the ray number and the objects e.g 0 : [wall,player]
         self.raynumber_ray = {}
 
-        self.spriteWidth = 160
-        self.spriteHeight = 160
+        self.spriteWidth = 320
+        self.spriteHeight = 320
         
 
         # fog of war circular raycast var

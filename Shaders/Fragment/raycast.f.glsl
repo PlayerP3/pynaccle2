@@ -14,11 +14,12 @@ uniform float alpha=1; // between 0 and 1
 // uniform float time;
 out vec4 f_color;
 
-float sdSegment( in vec2 p, in vec2 a, in vec2 b )
+float sdSegment( in vec2 p, in vec2 a, in vec2 b, in float r )
 {
-    vec2 pa = p-a, ba = b-a;
+    vec2 ba = b-a;
+    vec2 pa = p-a;
     float h = clamp( dot(pa,ba)/dot(ba,ba), 0.0, 1.0 );
-    return length( pa - ba*h );
+    return length(pa-h*ba)-r;
 }
 
 
@@ -60,20 +61,20 @@ void main() {
         startingAngle -= stepAngle;
 
         // we do not mul;tiply by -2 here becasue think of how clip sapce represent a coordinate system of 1 to -1, if we multuply by -2 we are inverting the y coordinate because for frag coord the origin is bottom left of the screen
-        float NDCx = ((gl_FragCoord.x)/viewportSize.x - 0.5) * 2; 
-        float NDCy = ((gl_FragCoord.y)/viewportSize.y - 0.5) * 2; 
+        float NDCx = ((gl_FragCoord.x-0.5)/viewportSize.x - 0.5) * 2; 
+        float NDCy = ((gl_FragCoord.y-0.5)/viewportSize.y - 0.5) * 2; 
         mat4 invMatrix = inverse(orthographicMatrix*viewMatrix);
         vec4 pointWorldPos = invMatrix * vec4(NDCx,NDCy,0,1);
-        float px = 2.0/680;
+        float px = 2.0/720;
 
         // - world pos because of python coordinate system being negative
-        float d = sdSegment(vec2(pointWorldPos.x,-pointWorldPos.y),lineStartWorldPos,vec2(endPosX,endPosY));
+        float d = sdSegment(vec2(pointWorldPos.x,-pointWorldPos.y),lineStartWorldPos,vec2(endPosX,endPosY),2.5);
 
         if ( d <= 0.6) {
             vec3 col = vec3(0.65,0.85,1.0);
-            col *= 1.0 - exp2(-12.0*abs(d));
-            col *= 0.8 + 0.2*cos(120.0*d);
-            col = mix( col, vec3(1.0), smoothstep(1.5*px,0.0,abs(d)-0.002) );
+            // col *= 1.0 - exp2(-12.0*abs(d));
+            // col *= 0.8 + 0.2*cos(120.0*d);
+            // col = mix( col, vec3(1.0), smoothstep(1.5*px,0.0,abs(d)-0.002) );
             f_color = vec4(col,1.0);
         }
         
