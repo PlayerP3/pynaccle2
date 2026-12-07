@@ -16,7 +16,7 @@ class Weapon():
                  
                 fire_rate:float=2,reload_speed:float=3,triggerResetSpeed:float=0,weight:float=0.1,
                 
-                casted_rays:int=2,raycast_depth:int=1,raycast_width:int=1,raycast_angle_offset:int=0,
+                raycastAttributes:dict=None,
                 
                 shot_spread_pattern:str='perfect',shot_spread_number:int=0,is_dual_wield:bool=False,dualWieldCopy:str='same',img_path:str='',
                 
@@ -74,17 +74,12 @@ class Weapon():
         
         # set raycast
         self.raycast = Raycast()
+        self.raycastAttributes = raycastAttributes or {}
                 
 
         # timers
         self.shooting_timer = Timer(timer_replay=True)
         self.reloading_timer = Timer()
-
-        # raycast vars
-        self.casted_rays = casted_rays
-        self.raycast_depth = raycast_depth
-        self.raycast_width = raycast_width
-        self.raycast_angle_offset = raycast_angle_offset
 
         self.original_vars = None
         
@@ -93,6 +88,9 @@ class Weapon():
 
         # store attributes for different projectiles
         self.projectile_attributes = {}
+        
+        super().__init__()
+        
 
     def init(self):
 
@@ -104,7 +102,10 @@ class Weapon():
         self.shooting_timer.timer_speed = self.fire_rate
         
         # raycast init
-        self.raycast.init()
+        self.raycast.init(attributes=self.raycastAttributes)
+        
+        # change width to size of recoil strength
+        self.raycast.raycastWidth = self.recoilStrength
     
     # reloading
     def reloading_ammo(self):
@@ -207,9 +208,9 @@ class Weapon():
                 # self.init_projectiles()
 
                 # variable which gives possible end points for bullets and the ray number it is on as well 
-                raynumber_endpoint = find_raycast(number_of_casted_rays=self.casted_rays, raycast_depth=self.raycast_depth,
-                                                        raycast_width=self.raycast_width,starting_point=self.wielded_by.hurtbox.center,target_point_to_stop_at=self.wielded_by.shooting_target_position,
-                                                        raycast_angle_offset=self.raycast_angle_offset)
+                raynumber_endpoint = find_raycast(raycastNumber=self.raycast.raycastNumber, raycastDepth=self.raycast.raycastDepth,
+                                                        raycastWidth=self.raycast.raycastWidth,starting_point=self.wielded_by.hurtbox.center,target_point_to_stop_at=self.wielded_by.shooting_target_position,
+                                                        raycastOffset=self.raycast.raycastOffset)
 
                 # this stores the middle line/end point
                 self.final_endpoints = [raynumber_endpoint[ind] for ind in find_median_values(array_of_values=raynumber_endpoint.keys(),number_to_return=1)] # return as many end points as there are bullets to be shot, so the number of spread per shot plus 1 for the main bullet, or better yet the numebr of fov rays
@@ -234,7 +235,7 @@ class Weapon():
 
                         # then we take a random sample from the possible rays provided, again here we dont care about
                         # in the returned rays, do not include the middle line
-                        self.spread_final_endpoints = random.sample([raynumber_endpoint[ind] for ind in find_median_values(array_of_values=raynumber_endpoint.keys(),number_to_return=self.casted_rays) if raynumber_endpoint[ind] != self.final_endpoints[0]],self.shot_spread_number)
+                        self.spread_final_endpoints = random.sample([raynumber_endpoint[ind] for ind in find_median_values(array_of_values=raynumber_endpoint.keys(),number_to_return=self.raycast.raycastNumber) if raynumber_endpoint[ind] != self.final_endpoints[0]],self.shot_spread_number)
 
                         # if middle line in final endpoints then remove it
                         if self.final_endpoints[0] in self.spread_final_endpoints: # code might be buggy in that we dont need to get rid of the line but change it to smth else so the right amount of bullets still come out
@@ -422,8 +423,8 @@ class Weapon():
         # change target pos depending on recoil
         if proc(self.recoilChance):
             
-            # pick a random angle between the recoil strength
-            rotationDirection = random.uniform(-self.recoilStrength,self.recoilStrength)
+            # pick a random angle between the recoil strength, divide by 2 so the total recoil is the recoil strnegth and not recoil strength * 2
+            rotationDirection = random.uniform(-self.recoilStrength/2,self.recoilStrength/2)
             
             # rotationDirection = proc_using_weights({-self.recoilStrength:0.5,self.recoilStrength:0.5})
             

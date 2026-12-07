@@ -424,7 +424,7 @@ class Pathfinding():
     def check_obstacle_collision(self):
 
         # update raycast properties
-        self.movement_raycast.init({'starting_position':self.hurtbox.center,'target_position':self.pathing_gameObj_hurtbox_pos,'raycast_depth':find_dist_between_points(self.hurtbox.center,self.pathing_gameObj_hurtbox_pos)})
+        self.movement_raycast.init({'starting_position':self.hurtbox.center,'target_position':self.pathing_gameObj_hurtbox_pos,'raycastDepth':find_dist_between_points(self.hurtbox.center,self.pathing_gameObj_hurtbox_pos)})
 
         # get raycast and detect collision with game objects
         self.movement_raycast.detect_collision_with_raycast()

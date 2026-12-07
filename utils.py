@@ -301,8 +301,12 @@ def find_sine_value(t:float=0,amplitude:float=1):
     return math.sin(t) * amplitude
 
 # helps determine where bullets are shot
-def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:int=10,starting_point:tuple=(0,0),target_point_to_stop_at:tuple=(0,0),raycast_angle_offset:float=0):
+def find_raycast(raycastNumber:int=1,raycastDepth:int=1,raycastWidth:int=10,starting_point:tuple=(0,0),target_point_to_stop_at:tuple=(0,0),raycastOffset:float=0):
 
+    # if number of rays is even, add 1 to make it odd
+    if (raycastNumber % 2) == 0:
+        raycastNumber += 1
+        
     # get vector from player to gun
     # new_pos = target_pos - (Vector2(starting_pos)-Vector2(self.start_point))
     # the mouse pos can just be any position a certain depth/length away form the starting position
@@ -313,14 +317,14 @@ def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:i
     # half FOV is FOV split into 2. So imagining an FOV 60 degrees wide and split down the middle. To the left of that middle line is 30 degrees
     # to the right of that middle line is another 30 degrees
     # depth var, affects length of FOV
-    DEPTH = raycast_depth
+    DEPTH = raycastDepth
 
     # calculate distance from mouse to player center, on the left is where the rays are pointing to, on the right is where the rays orgininate from
     direction_vectorX,direction_vectorY = Vector2(target_point_to_stop_at) - Vector2(starting_point)
     controlled_depth_endpoint = (0,0)
 
     # get the angle of the line going from the player center to the mouse
-    player_angle = math.atan2(direction_vectorY,direction_vectorX) + raycast_angle_offset # this can be offset
+    player_angle = math.atan2(direction_vectorY,direction_vectorX) + raycastOffset # this can be offset
 #
     # given the mouse as the end point, calculate what the max depth is, just use the x pos to find the depth
     # max_depth = (target_point_to_stop_at[0] - starting_point[0])/math.sin(player_angle)
@@ -328,21 +332,20 @@ def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:i
 
     # middle line, the fov width is then added and subtracted to this to get the full line of sight area
     FOV_CENTER = player_angle 
-    FOV_WIDTH = math.radians(raycast_width)
-    STARTING_ANGLE = FOV_CENTER + FOV_WIDTH # this gets angle on the leftmost side
-    ENDING_ANGLE = FOV_CENTER - FOV_WIDTH
-
-    # CASTED RAYS varibale, number of rays we want in the FOV cone
-    # CASTED_RAYS = self.weapon_fov_rays
-    CASTED_RAYS = number_of_casted_rays
+    FOV_WIDTH = math.radians(raycastWidth/2)
+    STARTING_ANGLE = FOV_CENTER + (FOV_WIDTH) # this gets angle on the leftmost side, division by two is very important
+    ENDING_ANGLE = FOV_CENTER - (FOV_WIDTH)
 
     # se tstep angle to be 0 byd efault, assuming we are only shooting down the middle line of the LOS
-    # STEP_ANGLE = 0
+    STEP_ANGLE = 0
 
     # but if casted rays are more than 1
     # get step which is start - end divide by casted rays. the -1 makes sure the ray in the middle is always drawn
-    # if CASTED_RAYS > 1:
-    STEP_ANGLE = (STARTING_ANGLE-ENDING_ANGLE)/(CASTED_RAYS-1)
+    if raycastNumber > 1:
+        STEP_ANGLE = (STARTING_ANGLE-ENDING_ANGLE)/(raycastNumber-1)
+     
+    else:
+        STARTING_ANGLE = FOV_CENTER
 
     # get the endpoint for the cetner ray with reduced depth
     # set a MAX depth
@@ -351,7 +354,7 @@ def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:i
 
     #     # set end point using max depth
     #     controlled_depth_endpoint = (starting_point[0] + math.sin(player_angle)*DEPTH,starting_point[1] + math.cos(player_angle)*DEPTH)
-    #     DEPTH = raycast_depth
+    #     DEPTH = raycastDepth
 
     # # if the depth is below the max depth
     # elif max_depth < DEPTH:
@@ -369,7 +372,7 @@ def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:i
     raynumber_endpoint = {}
 
     # # # draw all casted rays
-    for ray in range(CASTED_RAYS):
+    for ray in range(raycastNumber):
 
         # regular target x and target y. The one before is for drawingf and ahs an offset, this is the true position of the TIP of the FOV rays
         endpoint_x = starting_point[0] + (math.cos(STARTING_ANGLE)*DEPTH)
@@ -385,92 +388,7 @@ def find_raycast(number_of_casted_rays:int=1,raycast_depth:int=1,raycast_width:i
     # return the ray and end point
     return raynumber_endpoint
 
-# helps determine where bullets are shot
-def find_raycast2(starting_position:tuple=(0,0),target_position:tuple=(0,0),casted_rays:int=1,raycast_depth:int=1,raycast_width:int=10,raycast_angle_offset:float=0):
 
-    # if target and start are the same return nothing 
-    if starting_position == target_position:
-        return {}
-    
-    # get vector from player to gun
-    # new_pos = target_pos - (Vector2(starting_pos)-Vector2(self.start_point))
-    # the mouse pos can just be any position a certain depth/length away form the starting position
-    # starting pos can either be where the bullet originates from. if using dual wield then to control the depth of the shot
-    # it should be the entity like the player which the dual wield is attached to
-
-        # FOV simply defines how wide you want the player fov to be. In this case we have set it be 60 because math.pi is 180 degrees
-    # half FOV is FOV split into 2. So imagining an FOV 60 degrees wide and split down the middle. To the left of that middle line is 30 degrees
-    # to the right of that middle line is another 30 degrees
-    # depth var, affects length of FOV
-    DEPTH = raycast_depth
-
-    # calculate distance from mouse to player center, on the left is where the rays are pointing to, on the right is where the rays orgininate from
-    direction_vectorX,direction_vectorY = Vector2(target_position) - Vector2(starting_position)
-    controlled_depth_endpoint = (0,0)
-
-    # get the angle of the line going from the player center to the mouse
-    player_angle = math.atan2(direction_vectorY,direction_vectorX) + math.radians(raycast_angle_offset) # this can be offset
-
-    # given the mouse as the end point, calculate what the max depth is, just use the x pos to find the depth
-    # max_depth = (self.target_position[0] - self.starting_position[0])/math.sin(player_angle)
-
-
-    # middle line, the fov width is then added and subtracted to this to get the full line of sight area
-    FOV_CENTER = player_angle 
-    FOV_WIDTH = math.radians(raycast_width)
-    STARTING_ANGLE = FOV_CENTER + FOV_WIDTH # this gets angle on the leftmost side
-    ENDING_ANGLE = FOV_CENTER - FOV_WIDTH
-
-    # CASTED RAYS varibale, number of rays we want in the FOV cone
-    # CASTED_RAYS = self.weapon_fov_rays
-    CASTED_RAYS = casted_rays
-
-    # se tstep angle to be 0 byd efault, assuming we are only shooting down the middle line of the LOS
-    # STEP_ANGLE = 0
-
-    # but if casted rays are more than 1
-    # get step which is start - end divide by casted rays. the -1 makes sure the ray in the middle is always drawn
-    # if CASTED_RAYS > 1:
-    STEP_ANGLE = (STARTING_ANGLE-ENDING_ANGLE)/(CASTED_RAYS-1)
-
-    # get the endpoint for the cetner ray with reduced depth
-    # set a MAX depth
-    # if it is higher than the max depth then set the end point to the max depth
-    # if max_depth >= DEPTH:
-
-    #     # set end point using max depth
-    #     controlled_depth_endpoint = (self.starting_position[0] + math.sin(player_angle)*DEPTH,self.starting_position[1] + math.cos(player_angle)*DEPTH)
-    #     DEPTH = raycast_depth
-
-    # # if the depth is below the max depth
-    # elif max_depth < DEPTH:
-
-    #     # set end poitn using the mouse pos depth
-    #     controlled_depth_endpoint = self.target_position
-    #     DEPTH = max_depth
-
-
-    # now that depth has been adjusted, use the original angle to find where the bullet would have been shot to with no offset
-    # having the target destination be at the center line from the player to mouse doesnt take into consideration
-    # that there are bullets that use offset angles, so it messes up code for bullets that dont follow curved paths
-    raynumber_ray = {}
-
-    # # # draw all casted rays
-    for ray in range(CASTED_RAYS):
-
-        # regular target x and target y. The one before is for drawingf and ahs an offset, this is the true position of the TIP of the FOV rays
-        endpoint_x = starting_position[0] + (math.cos(STARTING_ANGLE)*DEPTH)
-        endpoint_y = starting_position[1] + (math.sin(STARTING_ANGLE)*DEPTH)
-        endpoint = (endpoint_x,endpoint_y)
-
-        # add the ray number and the end point to the dictionary
-        raynumber_ray[ray] = (starting_position,endpoint) # used for straight shot
-
-        # increment starting angle by a single step until we reach end angle
-        STARTING_ANGLE -= STEP_ANGLE
-
-    return raynumber_ray
-    
 def bressenham2(start, end, tile_size):
     x0, y0 = start
     x1, y1 = end

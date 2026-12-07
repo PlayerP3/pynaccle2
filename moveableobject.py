@@ -951,7 +951,7 @@ class Moveable_Object(AnimatedSprite):
 
         return False
 
-    def find_raycast_endpoints(self,start_pos:tuple,target_pos:tuple,number_of_casted_rays:int=3,
+    def find_raycast_endpoints(self,start_pos:tuple,target_pos:tuple,raycastNumber:int=3,
                                fov_depth:int=50,fov_width:int=45,main_shot_angle_offset=0):
 
         DEPTH = fov_depth
@@ -969,16 +969,16 @@ class Moveable_Object(AnimatedSprite):
         ENDING_ANGLE = FOV_CENTER - FOV_WIDTH
 
         # CASTED RAYS varibale, number of rays we want in the FOV cone
-        # CASTED_RAYS = self.weapon_fov_rays
-        CASTED_RAYS = number_of_casted_rays
+        # raycastNumber = self.weapon_fov_rays
+        raycastNumber = raycastNumber
 
         # get step which is start - end divide by casted rays. the -1 makes sure the ray in the middle is always drawn
-        STEP_ANGLE = (STARTING_ANGLE-ENDING_ANGLE)/(CASTED_RAYS-1)
+        STEP_ANGLE = (STARTING_ANGLE-ENDING_ANGLE)/(raycastNumber-1)
 
         raynumber_endpoint = {}
 
         # # # draw all casted rays
-        for ray in range(CASTED_RAYS):
+        for ray in range(raycastNumber):
 
             # regular target x and target y. The one before is for drawingf and ahs an offset, this is the true position of the TIP of the FOV rays
             endpoint_x = start_pos[0] + math.cos(STARTING_ANGLE)*DEPTH
