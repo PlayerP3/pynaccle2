@@ -67,7 +67,7 @@ class Weapon():
         # prob of recoil
         self.recoilChance = recoilChance
         self.maxRecoilChance = maxRecoilChance
-        self.recoilChanceBuildUpRate = recoilChanceBuildUpRate
+        self._recoilChanceBuildUpRate = recoilChanceBuildUpRate
         
         # strength of recoil i.e the max intensity of the angle change
         self.recoilStrength = recoilStrength
@@ -106,6 +106,17 @@ class Weapon():
         
         # change width to size of recoil strength
         self.raycast.raycastWidth = self.recoilStrength
+        
+    # build up rate 
+    @property
+    def recoilChanceBuildUpRate(self):
+        
+        # formula is variable y times gameFPS = value you want after 1 second passes; so if you want the value to be 100 after 1 second passes, this variable will have a value of 1.666666667
+        return self._recoilChanceBuildUpRate/configData.loadedConfigs['params']['gameFPS']
+    
+    @recoilChanceBuildUpRate.setter
+    def recoilChanceBuildUpRate(self,v):
+        self._recoilChanceBuildUpRate = v
     
     # reloading
     def reloading_ammo(self):
