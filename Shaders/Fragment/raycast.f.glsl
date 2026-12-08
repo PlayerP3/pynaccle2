@@ -26,6 +26,13 @@ float sdSegment( in vec2 p, in vec2 a, in vec2 b, in float r )
     return length(pa-h*ba)-r;
 }
 
+vec2 screenSpace_to_worldSpace(in vec2 screen_coors){
+    float NDCx = ((screen_coors.x-0.5)/viewportSize.x - 0.5) * 2; 
+    float NDCy = ((screen_coors.y-0.5)/viewportSize.y - 0.5) * 2; 
+    mat4 invMatrix = inverse(orthographicMatrix*viewMatrix);
+    vec4 worldPos = invMatrix * vec4(NDCx,NDCy,0,1);
+    return worldPos.xy;
+}
 
 void main() {
 
@@ -76,10 +83,8 @@ void main() {
             startingAngle -= stepAngle;
 
             // we do not mul;tiply by -2 here becasue think of how clip sapce represent a coordinate system of 1 to -1, if we multuply by -2 we are inverting the y coordinate because for frag coord the origin is bottom left of the screen
-            float NDCx = ((gl_FragCoord.x-0.5)/viewportSize.x - 0.5) * 2; 
-            float NDCy = ((gl_FragCoord.y-0.5)/viewportSize.y - 0.5) * 2; 
-            mat4 invMatrix = inverse(orthographicMatrix*viewMatrix);
-            vec4 pointWorldPos = invMatrix * vec4(NDCx,NDCy,0,1);
+            vec2 pointWorldPos = screenSpace_to_worldSpace(gl_FragCoord.xy);
+            
             float px = 2.0/720;
 
             // - world pos because of python coordinate system being negative
@@ -136,10 +141,7 @@ void main() {
             startingAngle -= stepAngle;
 
             // we do not mul;tiply by -2 here becasue think of how clip sapce represent a coordinate system of 1 to -1, if we multuply by -2 we are inverting the y coordinate because for frag coord the origin is bottom left of the screen
-            float NDCx = ((gl_FragCoord.x-0.5)/viewportSize.x - 0.5) * 2; 
-            float NDCy = ((gl_FragCoord.y-0.5)/viewportSize.y - 0.5) * 2; 
-            mat4 invMatrix = inverse(orthographicMatrix*viewMatrix);
-            vec4 pointWorldPos = invMatrix * vec4(NDCx,NDCy,0,1);
+            vec2 pointWorldPos = screenSpace_to_worldSpace(gl_FragCoord.xy);
             float px = 2.0/720;
 
             // - world pos because of python coordinate system being negative

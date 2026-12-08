@@ -235,6 +235,7 @@ class Weapon():
                         # if spread pattern perfect, the final endpoints variable has endpoints that are arranged starting from the middle line
                         # so all we need to do is get a list of endpoints the size of the number of spread bullets and without the first element in the final endpoints list
                         # self.spread_final_endpoints = self.final_endpoints[1:self.number_of_spread_bullets_per_shot+1]
+                        
                         self.spread_final_endpoints = [raynumber_endpoint[ind] for ind in find_median_values(array_of_values=raynumber_endpoint.keys(),number_to_return=self.shot_spread_number+1)] # gave it plus 1 because the middle line is returned but it will be removed in the next line of code
 
                         # if middle line in final endpoints then remove it
@@ -243,10 +244,10 @@ class Weapon():
 
                     # elif the pattern si random
                     elif self.shot_spread_pattern == 'random':
-
+                      
                         # then we take a random sample from the possible rays provided, again here we dont care about
-                        # in the returned rays, do not include the middle line
-                        self.spread_final_endpoints = random.sample([raynumber_endpoint[ind] for ind in find_median_values(array_of_values=raynumber_endpoint.keys(),number_to_return=self.raycast.raycastNumber) if raynumber_endpoint[ind] != self.final_endpoints[0]],self.shot_spread_number)
+                        # in the returned rays, do not include the middle line, +1 because in find raycast if the number of raycasts is even we add one
+                        self.spread_final_endpoints = random.sample([raynumber_endpoint[ind] for ind in find_median_values(array_of_values=raynumber_endpoint.keys(),number_to_return=self.raycast.raycastNumber)],self.shot_spread_number)
 
                         # if middle line in final endpoints then remove it
                         if self.final_endpoints[0] in self.spread_final_endpoints: # code might be buggy in that we dont need to get rid of the line but change it to smth else so the right amount of bullets still come out

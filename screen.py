@@ -91,8 +91,8 @@ class ContextManager():
             if shader == 'default_windows':
                 self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.winquadBuffer,'2f 2f','vertexPosition','textureCoordinate')])
             
-            elif shader in ['segment_sdf','raycast']:
-                self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.sdfBuffer,'2f','vertexPosition')])
+            elif shader in ['segment_sdf','raycast' ]:
+                self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.sdfBuffer,'2f','vertexPosition')])                
             else:  
                 self.renderObjects[shader] = self.ctx.vertex_array(self.shaderPrograms[shader],[(self.quadBuffer,'2f 2f','vertexPosition','textureCoordinate')])
  

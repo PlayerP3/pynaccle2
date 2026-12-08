@@ -120,6 +120,7 @@ class AnimatedSprite():
         self.animationSpeed = animationSpeed
         self.animationType = animationType
         self.animationPlayer = AnimationPlayer()
+        
 
         self.sprite_collection = {}
 
@@ -150,6 +151,7 @@ class AnimatedSprite():
 
         # lerp timer for anything with a sprite
         self.lerpTimer = Timer(timer_limit=1)
+        self.basicTimer = Timer(timer_limit=1)
 
         # controls whetehr an object is dran on a center, or topleft
         self.vertice = vertice
