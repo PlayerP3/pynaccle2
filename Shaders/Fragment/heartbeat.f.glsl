@@ -1,8 +1,13 @@
 #version 330 core
 
-uniform float radius=0.05; // since we are using the UV then max radius is 1 because uv coors are from 0 to 1
-uniform float time;
+uniform float radius=0.02; // since we are using the UV then max radius is 1 because uv coors are from 0 to 1
+uniform float timeX;
+// uniform float timeY;
 uniform float timerCorrection=-1.0; // because our timer can only go between 0 and positiive integers, we subtract every timer value by -1 so values are locked between -1 and 1
+uniform float amplitude=0.47; // between 0.5 and 0, mad eit slightly less than 0.5 so it doenst clip at the top
+uniform float numberOfPeaks=10; // number of peaks
+uniform float speedY=0.5;
+uniform float trailLength=0.5;
 uniform float alpha=1; // between 0 and 1
 
 // uniform float time;
@@ -34,18 +39,33 @@ void main() {
     vec2 origin = vec2(0.5,0.5);
 
     // max offset is 0.5 on the x axis, + is left, - goes right , i dont know why because tl tr is specified as 0 to 1
-    float correctedTime = time + timerCorrection;
-    float xOffset = 0.5 * (correctedTime*-1); // multiply by -1 because of comment above, x axis is flipped, 0.5 here is arbitrary but jus to lock us between -1 and 1
+    float correctedTimeX = timeX + timerCorrection;
+    float xOffset = 0.5 * (correctedTimeX*-1); // multiply by -1 because of comment above, x axis is flipped, 0.5 here is arbitrary but jus to lock us between -1 and 1
+
+    // max offset is 0.5 on the y axis, + is up, - goes down, the time always has to start at 0; we add one to the timer correction because for the y axis we actually want the timer to start at 0 and not negative so it starts at the middle of the texture
+    float correctedTimeY = timeX + timerCorrection+1;
+    float yOffset = amplitude*sin(correctedTimeY*speedY*numberOfPeaks);
+
+    // set newx and newy after adding offset
+    vec2 uvsOffset = vec2(uvs.x+xOffset,uvs.y+yOffset);
+
+    // find point that is trail length away from center of sd circle, center point of sd circle is point (our unknown X) from origin of 0.5 m given a radius of half r
+
+    
 
     // here our origin is 0.5 0.5 because that is the center of the uv coors mapping
-    float d = sdCircleNewOrigin(vec2(uvs.x+xOffset,uvs.y),origin,radius);
+    float d = sdCircleNewOrigin(uvsOffset,origin,radius);
 
 
     if (d > 0){
-        f_color = vec4(1,0,0,1);
+        f_color = vec4(0,0,1,1);
+
+        // find angle the circle is moving in 
+        float circleMovementAngle = sin(correctedTimeY*speedY*numberOfPeaks);
+
     }
     else{
-        f_color = vec4(0,0,1,1);
+        f_color = vec4(0.0, 1.0, 0, 1.0);
     }
 
 }

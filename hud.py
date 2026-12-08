@@ -3,6 +3,7 @@ from .animatedsprite import AnimatedSprite,GameSprites
 from .screen import gameScreen
 from .configs import configData
 from .sdf import SDF
+from .timer import Timer
 from pyglm import glm
 
 class HUD_element(AnimatedSprite):
@@ -239,8 +240,10 @@ class HUD_Element_SDF(SDF):
 
         self.move_to((x,y))
         
-        self.basicTimer.timer_replay = True
-        self.basicTimer.timer_limit = 2
+        self.xTimer = Timer(timer_limit=2,timer_replay=True)
+        self.yTimer = Timer(timer_limit=2,timer_replay=True)
+        self.yTimer.timer_init(startTime=1)
+  
 
         self.original_vars = {k:v for k,v in self.__dict__.items()}
         
@@ -360,10 +363,10 @@ class HUD_Element_SDF(SDF):
         self.update_matrices()
         
         # run timer
-        self.basicTimer.start_timer()
-        self.basicTimer.run_timer()
+        self.xTimer.start_timer()
+        self.xTimer.run_timer()
 
-        gameScreen.shaderPrograms[self.shader]['time'] = self.basicTimer.elapsed_time
+        gameScreen.shaderPrograms[self.shader]['timeX'] = self.xTimer.elapsed_time
         gameScreen.shaderPrograms[self.shader]['modelMatrix'].write(self.modelMatrix)
         gameScreen.shaderPrograms[self.shader]['viewMatrix'].write(self.viewMatrix)
         gameScreen.shaderPrograms[self.shader]['orthographicMatrix'].write(self.orthographicMatrix)
