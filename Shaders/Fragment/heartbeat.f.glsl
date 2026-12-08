@@ -66,6 +66,12 @@ void main() {
     }
     else{
         f_color = vec4(0.0, 1.0, 0, 1.0);
+
+        float x = sdCircleNewOrigin(uvsOffset,origin,0.01);
+
+        if (x < 0){
+            f_color = vec4(1.0, 0.07, 0.0, 1.0);
+        }
     }
 
 }
