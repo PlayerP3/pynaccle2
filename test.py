@@ -532,3 +532,14 @@ print(c.items())
     
     
 # }
+
+
+vec4 frag(vec2 uv)
+{
+    // top float: step() cuts hard at 0.5.  bottom float: smoothstep() fades from 0.3 to 0.7
+    float hard = step(0.5, uv.x); # uv x is from 0 to 0.5, then after thatg only values of 1
+    float soft = smoothstep(0.3, 0.7, uv.x); # below 0.3 value is 0, between 0.3 and 0.7 the value enters the function, above 0.7 only values of 1
+    float t = mix(soft, hard, step(0.5, uv.y)); # mix soft value, and hard value,  uvy can be any value between 0 and 0.5, but after 0.5 it becomes 1. based on this val interpolate between soft and hard?
+    vec3 col = mix(vec3(0.08, 0.1, 0.22), vec3(0.2, 0.85, 0.8), t);
+    return vec4(col, 1.0);
+}

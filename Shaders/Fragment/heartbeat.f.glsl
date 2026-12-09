@@ -5,7 +5,7 @@ uniform float timeX;
 uniform float timerCorrection=-1.0; // because our timer can only go between 0 and positiive integers, we subtract every timer value by -1 so values are locked between -1 and 1
 uniform float amplitude=0.47; // between 0.5 and 0, mad eit slightly less than 0.5 so it doenst clip at the top
 uniform float numberOfPeaks=8; // number of peaks
-uniform float speedY=0.3;
+uniform float speedY=0.1;
 uniform float trailLength=0.3;
 uniform float alpha=1; // between 0 and 1
 
@@ -64,27 +64,29 @@ void main() {
     if (d > 0){
         f_color = vec4(0,0,1,1);
 
-        // simulate old circle positions, if current d - new d is a certain value then set colour to green and reduce alpha by trail length
-        float correctedTimeX = timeX - trailLength + timerCorrection;
-        float xOffset = 0.5 * (correctedTimeX*-1); // multiply by -1 because of comment above, x axis is flipped, 0.5 here is arbitrary but jus to lock us between -1 and 1
+        for (float i=0; i<trailLength; i+=0.01){
 
-        // max offset is 0.5 on the y axis, + is up, - goes down, the time always has to start at 0; we add one to the timer correction because for the y axis we actually want the timer to start at 0 and not negative so it starts at the middle of the texture
-        float correctedTimeY = timeX - trailLength + timerCorrection+1;
-        //float yOffset = amplitude*sin(correctedTimeY*speedY*numberOfPeaks);
+            // simulate old circle positions, if current d - new d is a certain value then set colour to green and reduce alpha by trail length
+            float correctedTimeX = timeX - i + timerCorrection;
+            float xOffset = 0.5 * (correctedTimeX*-1); // multiply by -1 because of comment above, x axis is flipped, 0.5 here is arbitrary but jus to lock us between -1 and 1
 
-        // raduans 180 and 360 are pi and 2pi respectively
-        float yOffset = ((2*amplitude)/radians(180.0))*asin(sin(radians(360.0)*correctedTimeY*speedY*numberOfPeaks));
-        //
+            // max offset is 0.5 on the y axis, + is up, - goes down, the time always has to start at 0; we add one to the timer correction because for the y axis we actually want the timer to start at 0 and not negative so it starts at the middle of the texture
+            float correctedTimeY = timeX - i + timerCorrection+1;
+            //float yOffset = amplitude*sin(correctedTimeY*speedY*numberOfPeaks);
 
-        // set newx and newy after adding offset
-        vec2 oldCirclePosition = vec2(uvs.x+xOffset,uvs.y+yOffset);
+            // raduans 180 and 360 are pi and 2pi respectively
+            float yOffset = ((2*amplitude)/radians(180.0))*asin(sin(radians(360.0)*correctedTimeY*speedY*numberOfPeaks));
+            //
 
-        float newD = sdCircleNewOrigin(oldCirclePosition,origin,radius);
-        
-        if (newD < 0){
+            // set newx and newy after adding offset
+            vec2 oldCirclePosition = vec2(uvs.x+xOffset,uvs.y+yOffset);
 
-            f_color = vec4(0.0, 1.0, 0, 0.5);
-            }
+            float newD = sdCircleNewOrigin(oldCirclePosition,origin,radius);
+            
+            if (newD < 0){
+
+                f_color = vec4(0.0, 1.0, 0, 0.5);
+                }}
     }
     else{
         f_color = vec4(0.0, 1.0, 0, 1.0);
