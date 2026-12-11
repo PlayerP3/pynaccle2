@@ -543,3 +543,192 @@ vec4 frag(vec2 uv)
     vec3 col = mix(vec3(0.08, 0.1, 0.22), vec3(0.2, 0.85, 0.8), t);
     return vec4(col, 1.0);
 }
+
+
+
+#version 330 core
+
+// uniform float radius=0.017; // since we are using the uvs then max radius is 0.5 because uvs coors are from 0 to 1 so we have 0.5 on each side
+uniform float timeX;
+// uniform float timeXrCorrection=-1.0; // because our timeXr can only go between 0 and positiive integers, we subtract every timeXr value by -1 so values are locked between -1 and 1
+// uniform float amplitude=0.47; // between 0.5 and 0, mad eit slightly less than 0.5 so it doenst clip at the top
+// uniform float numberOfPeaks=25; // number of peaks
+// uniform float speedY=0.07;
+// uniform float trailLength=0.1;
+// uniform float timeXToTriggerYMovement=0.3; // after this timeX, then we start applying y offset
+// uniform float alpha=1; // between 0 and 1
+
+// // uniform float timeX;
+// in vec2 uvss;
+// out vec4 f_color;
+
+// float sdSegment( in vec2 p, in vec2 a, in vec2 b, in float r )
+// {
+//     vec2 ba = b-a;
+//     vec2 pa = p-a;
+//     float h = clamp( dot(pa,ba)/dot(ba,ba), 0.0, 1.0 );
+//     return length(pa-h*ba)-r;
+// }
+
+// // length is found relative to an origin (0,0) and in the case of the example since it is NDC the origin is the center of the screen
+// float sdCircle( vec2 p, float r )
+// {
+//     return length(p) - r;
+// }
+
+// float sdCircleNewOrigin( vec2 p,vec2 o, float r )
+// {
+//     return distance(p,o) - r;
+// }
+
+
+
+// void main() {
+
+//     vec2 origin = vec2(0.5,0.5);
+
+//     // max offset is 0.5 on the x axis, + is left, - goes right , i dont know why because tl tr is specified as 0 to 1
+//     float correctedtimeXX = timeXX + timeXrCorrection;
+//     float xOffset = 0.5 * (correctedtimeXX*-1); // multiply by -1 because of comment above, x axis is flipped, 0.5 here is arbitrary but jus to lock us between -1 and 1
+
+
+//     // max offset is 0.5 on the y axis, + is up, - goes down, the timeX always has to start at 0; we add one to the timeXr correction because for the y axis we actually want the timeXr to start at 0 and not negative so it starts at the middle of the texture
+//     float correctedtimeXY = timeXX + timeXrCorrection+1;
+    
+//     // lag before peak starts
+//     if (timeXX <= timeXToTriggerYMovement){
+//         correctedtimeXY = 0;
+//     }
+//     else{
+//         correctedtimeXY -= timeXToTriggerYMovement;
+//     }
+  
+//     // raduans 180 and 360 are pi and 2pi respectively
+//     float yOffset = ((2*amplitude)/radians(180.0))*asin(sin(radians(360.0)*correctedtimeXY*speedY*numberOfPeaks));
+   
+
+//     // set newx and newy after adding offset
+//     vec2 uvssOffset = vec2(uvss.x+xOffset,uvss.y+yOffset);
+
+//     // here our origin is 0.5 0.5 because that is the center of the uvs coors mapping
+//     float d = sdCircleNewOrigin(uvssOffset,origin,radius);
+
+//     // have different ds for the real ball, and the also create a slightly smaller one that we sample past positions to get the line. Our issue is right niow
+//     // when we change angle we are still getting dist between the current ball and the old pos at the curve
+
+//     // if outside the defined circle
+//     if (d > 0){
+//         f_color = vec4(0,0,0,1);
+
+//         // sample previous positions of the circle, and make a smaller one that we colour so we technically make a trail from that
+//         for (float distFromBall=0; distFromBall<trailLength; distFromBall+=0.001){
+
+//             // simulate old circle positions, if current d - new d is a certain value then set colour to green and reduce alpha by trail length
+//             float correctedtimeXX = timeXX - distFromBall + timeXrCorrection;
+//             float xOffset = 0.5 * (correctedtimeXX*-1); // multiply by -1 because of comment above, x axis is flipped, 0.5 here is arbitrary but jus to lock us between -1 and 1
+
+//             // max offset is 0.5 on the y axis, + is up, - goes down, the timeX always has to start at 0; we add one to the timeXr correction because for the y axis we actually want the timeXr to start at 0 and not negative so it starts at the middle of the texture
+//             float correctedtimeXY = timeXX - distFromBall + timeXrCorrection+1;
+
+//             if (timeXX <= timeXToTriggerYMovement){
+//                 correctedtimeXY = 0;
+//             }
+//             else{
+//                 correctedtimeXY -= timeXToTriggerYMovement;
+//             }
+
+//             // raduans 180 and 360 are pi and 2pi respectively
+//             float yOffset = ((2*amplitude)/radians(180.0))*asin(sin(radians(360.0)*correctedtimeXY*speedY*numberOfPeaks));
+
+            
+//             // set newx and newy after adding offset
+//             vec2 oldCirclePosition = vec2(uvss.x+xOffset,uvss.y+yOffset);
+
+//             float newD = sdCircleNewOrigin(oldCirclePosition,origin,0.001);
+            
+//             if (newD < 0.01 ){
+                
+//                 f_color = vec4(0.0, smoothstep(1,0,distFromBall/trailLength), 0, smoothstep(0.4,0,1));
+//                 }}
+//     }
+//     else{
+//         f_color = vec4(0.0, 1.0, 0, 1.0);
+//         float d_InnerCircle = sdCircleNewOrigin(uvssOffset,origin,0.01);
+
+//         if (d_InnerCircle < 0){
+//             f_color = vec4(1.0, 1.0, 1.0, 1.0);
+//         }
+//     //     if (d_InnerCircle < 0){
+//     //         f_color = vec4(1.0, 0.0, 0.0, 1.0);
+//     //     }
+
+//     }
+
+// }
+
+// create a circle
+// circle moves along the x axis in a linear manner, and it clips so when it reaches the end then it just resets 
+// the y axis movement is controlled by some sin/cos function to make it go up and down along the line
+// make a trail behind it
+// define a line, the closer the line is to the center of the circle, the higher the alpha is 
+
+uniform float health_pct = 1.0;
+uniform float scan_speed = 0.5;
+uniform float thickness = 0.015;     // Thickness of the trail line
+uniform float ball_size = 0.04;      // Size of the leading round dot
+uniform float frequency = 8.0;
+uniform float amplitude = 0.3;
+uniform float trail_length = 0.6; 
+
+in vec2 uvs;
+out vec4 f_color;
+
+void main() {
+    // We use a triangle wave for those sharp hospital peaks
+    float line_shape = abs(fract(uvs.x * frequency) - 0.5) * 2.0;
+    float pulse = (0.5 - line_shape) * amplitude;
+    float y_pos = 0.5 + pulse;
+    
+    // Locate the Scanning Head (The Dot's position)
+    float scan_x = fract(timeX * scan_speed);
+    // To get the Dot's Y, we sample the wave logic at the scan_x position
+    float dot_line_shape = abs(fract(scan_x * frequency) - 0.5) * 2.0;
+    float scan_y = 0.5 + (0.5 - dot_line_shape) * amplitude;
+
+    //Create the Round Ball (Circular distance)
+    float dist_to_ball = distance(uvs, vec2(scan_x, scan_y));
+    float ball_mask = smoothstep(ball_size, ball_size - 0.01, dist_to_ball);
+
+    
+    float line_dist = abs(uvs.y - y_pos);
+    float line_mask = step(line_dist, thickness);
+    
+    float trail_factor = fract(scan_x - uvs.x);
+    float trail_fade = pow(1.0 - trail_factor, 10.0 / trail_length);
+    
+    // Clean up trail so it doesn't wrap around incorrectly
+    if (trail_factor > trail_length) { trail_fade = 0.0; }
+    
+    float final_line = line_mask * trail_fade;
+
+
+    vec3 health_color;
+    if (health_pct > 0.7) {
+        health_color = vec3(0.0, 1.0, 0.0); // Green
+    } else if (health_pct > 0.4) {
+        health_color = vec3(1.0, 1.0, 0.0); // Yellow
+    } else if (health_pct > 0.2) {
+        health_color = vec3(1.0, 0.5, 0.0); // Orange
+    } else {
+        health_color = vec3(1.0, 0.0, 0.0); // Red
+    }
+
+    //Combine Ball and Line
+    // We make the ball slightly brighter (add some white) to make it "pop"
+    vec3 ball_color = health_color + vec3(0.7); 
+    
+    float mask = max(final_line, ball_mask);
+    vec3 final_color = mix(health_color, ball_color, ball_mask);
+
+    f_color = vec4(final_color, mask);
+}
