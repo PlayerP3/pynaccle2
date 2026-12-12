@@ -1,6 +1,6 @@
 #version 330 core
 
-uniform float health=0.1;
+uniform float health=1;
 uniform float radius=0.01; // since we are using the UV then max radius is 0.5 because uv coors are from 0 to 1 so we have 0.5 on each side
 uniform float timeX=1;
 uniform float timerCorrection=-1.0; // because our timer can only go between 0 and positiive integers, we subtract every timer value by -1 so values are locked between -1 and 1
@@ -46,14 +46,14 @@ void main() {
     if (health == 1){
         healthColour = vec3(0,1,0);
         waveSpeed = 1;
-        waveAmplitude = 0.4;
+        waveAmplitude = 0.3;
         waveFrequency=1.5;
         trailLength=2.6;
     }
     else if (health > 0.75){
         healthColour = vec3(1.0, 0.57, 0.0);
         waveSpeed = 2;
-        waveAmplitude = 0.35;
+        waveAmplitude = 0.25;
         waveFrequency=2;
         trailLength=3.4;
     }
@@ -68,7 +68,7 @@ void main() {
         healthColour = vec3(1.0, 0.0, 0.0);
         waveSpeed = 3;
         waveAmplitude = 0.13;
-        waveFrequency=3;
+        waveFrequency=4;
         trailLength=4.9;
     }
 

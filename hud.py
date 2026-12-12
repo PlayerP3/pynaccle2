@@ -429,7 +429,7 @@ class HUD():
 
                 hudElement.display = True
 
-class HeartBeatMonitor(SDF):
+class HeartBeatMonitor(HUD_Element_SDF):
 
     def __init__(self,win_pos:tuple=(0,0),winPosWidthRatio:float=0,winPosHeightRatio:float=0,winPosWidthOffsetRatio:float=0,winPosHeightOffsetRatio:float=0):
 
@@ -477,44 +477,8 @@ class HeartBeatMonitor(SDF):
         
         self.xTimer = Timer(timer_limit=2,timer_replay=True,timer_speed=1)
 
-  
-
         self.original_vars = {k:v for k,v in self.__dict__.items()}
         
-        
-        
-    # move/teleport function
-    def move_to(self,pos:tuple,vertice:str="center"):
-
-        if vertice == "center":
-            self.hurtbox.center = (pos[0]+self.spawnOffsetX,pos[1]-self.spawnOffsetY)
-        
-        elif vertice == "topleft":
-            
-            posAdjustemntX = 0
-            posAdjustemntY = 0
-            
-            # if hurtbox size is bigger (or smaller) than the tile size of the game then we want to adjust the position so the sprite and everything still sits in the center
-            
-            # x adjust
-            if self.hurtbox.size[0] > configData.loadedConfigs['params']['tileSize']:
-                
-                posAdjustemntX = self.hurtbox.size[0]/2 - configData.loadedConfigs['params']['tileSize']/2
-                
-            elif self.hurtbox.size[0] < configData.loadedConfigs['params']['tileSize']:
-                            
-                posAdjustemntX = (self.hurtbox.size[0]/2 - configData.loadedConfigs['params']['tileSize']/2) * -1
-                
-            # y adjust
-            if self.hurtbox.size[1] > configData.loadedConfigs['params']['tileSize']:
-                
-                posAdjustemntY = self.hurtbox.size[1]/2 - configData.loadedConfigs['params']['tileSize']/2
-                
-            if self.hurtbox.size[1] < configData.loadedConfigs['params']['tileSize']:
-                            
-                posAdjustemntY = (self.hurtbox.size[1]/2 - configData.loadedConfigs['params']['tileSize']/2) * -1
-            
-            self.hurtbox.topleft = (pos[0]+self.spawnOffsetX-posAdjustemntX,pos[1]+self.spawnOffsetY-posAdjustemntY)
 
     # function to update some preoprty about the hud
     def update(self):
